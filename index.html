@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio — Build with AI</title>
+<meta name="description" content="Build apps, games and websites by chatting with Claude, OpenAI, Gemini and more.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root {
+    color-scheme: light dark;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bg: #f5f5f7;
+    --window: #ffffff;
+    --sidebar: rgba(236, 236, 240, 0.78);
+    --glass: rgba(255, 255, 255, 0.72);
+    --fill: rgba(120, 120, 128, 0.12);
+    --fill2: rgba(120, 120, 128, 0.08);
+    --sep: rgba(60, 60, 67, 0.14);
+    --text: #1d1d1f;
+    --text2: #6e6e73;
+    --text3: #a1a1a6;
+    --blue: #0071e3;
+    --blue-soft: rgba(0, 113, 227, 0.12);
+    --green: #28a745;
+    --red: #ff3b30;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 28px rgba(0,0,0,.08);
+    --shadow-lg: 0 24px 80px rgba(0,0,0,.22);
+    --c-claude: #d97757; --c-openai: #10a37f; --c-gemini: #4f8ef7; --c-custom: #a26bf5;
+    --r: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --window: #1c1c1e;
+      --sidebar: rgba(30, 30, 32, 0.8);
+      --glass: rgba(28, 28, 30, 0.72);
+      --fill: rgba(120, 120, 128, 0.24);
+      --fill2: rgba(120, 120, 128, 0.14);
+      --sep: rgba(84, 84, 88, 0.5);
+      --text: #f5f5f7;
+      --text2: #98989d;
+      --text3: #636366;
+      --blue: #0a84ff;
+      --blue-soft: rgba(10, 132, 255, 0.18);
+      --green: #30d158;
+      --red: #ff453a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.47 var(--font); letter-spacing: -0.01em; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  ::selection { background: var(--blue-soft); }
+  .app { display: flex; height: 100vh; height: 100dvh; }
+  /* Phones with notches / home bars, and installed desktop windows */
+  .sb-top { padding-top: calc(18px + env(safe-area-inset-top)); }
+  .sb-bottom { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .toolbar { padding-top: env(safe-area-inset-top); height: calc(52px + env(safe-area-inset-top)) !important; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .composer-wrap { padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important; }
+  .toast { bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .toast .btn { margin-left: 10px; padding: 3px 11px; background: var(--blue); color: #fff; }
+  .toast.sticky { animation: rise .25s ease; display: flex; align-items: center; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: 264px; flex-shrink: 0; background: var(--sidebar); backdrop-filter: saturate(180%) blur(30px); -webkit-backdrop-filter: saturate(180%) blur(30px); border-right: 1px solid var(--sep); display: flex; flex-direction: column; transition: margin .3s cubic-bezier(.2,.8,.2,1); }
+  .app.sb-hidden .sidebar { margin-left: -264px; }
+  .app.no-anim .sidebar { transition: none; }
+  @media (max-width: 700px) { .app.no-anim .sidebar { visibility: hidden; } }
+  .sb-top { padding: 18px 14px 10px; display: flex; align-items: center; gap: 8px; }
+  .brand { font-weight: 650; font-size: 15px; letter-spacing: -0.02em; flex: 1; display: flex; align-items: center; gap: 8px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #5e5ce6, #0a84ff 45%, #30d158); display: grid; place-items: center; color: #fff; font-size: 12px; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--text2); transition: background .15s, color .15s; }
+  .icon-btn:hover { background: var(--fill); color: var(--text); }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .search { margin: 0 14px 10px; position: relative; }
+  .search input { width: 100%; border: 0; outline: 0; background: var(--fill); border-radius: 9px; padding: 7px 10px 7px 30px; font-size: 13px; }
+  .search input:focus { box-shadow: 0 0 0 3px var(--blue-soft); }
+  .search svg { position: absolute; left: 9px; top: 8px; width: 14px; height: 14px; color: var(--text3); }
+  .sb-label { font-size: 11px; font-weight: 600; color: var(--text3); padding: 6px 22px 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .projects { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+  .proj { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; cursor: pointer; position: relative; user-select: none; }
+  .proj:hover { background: var(--fill2); }
+  .proj.active { background: var(--blue); color: #fff; }
+  .proj .emoji { width: 30px; height: 30px; border-radius: 8px; background: var(--window); display: grid; place-items: center; font-size: 16px; box-shadow: 0 0 0 .5px var(--sep); flex-shrink: 0; }
+  .proj .meta { flex: 1; min-width: 0; }
+  .proj .name { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj .sub { font-size: 11.5px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj.active .sub { color: rgba(255,255,255,.8); }
+  .proj .busy-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: pulse 1.2s infinite; }
+  .proj.active .busy-dot { background: #fff; }
+  .proj .more { opacity: 0; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: inherit; }
+  .proj:hover .more, .proj.active .more { opacity: .75; }
+  .proj .more:hover { background: rgba(127,127,127,.2); opacity: 1; }
+  .proj .name-input { width: 100%; border: 0; outline: 0; border-radius: 5px; padding: 1px 4px; margin-left: -4px; background: var(--window); color: var(--text); font-size: 13px; font-weight: 550; box-shadow: 0 0 0 3px var(--blue-soft); }
+  .sb-bottom { border-top: 1px solid var(--sep); padding: 10px; }
+  .accounts-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left; }
+  .accounts-btn:hover { background: var(--fill2); }
+  .accounts-btn .dots { display: flex; gap: 3px; }
+  .accounts-btn .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--fill); }
+  .accounts-btn .t1 { font-size: 13px; font-weight: 550; }
+  .accounts-btn .t2 { font-size: 11.5px; color: var(--text2); }
+
+  /* ---------- Main ---------- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .toolbar { height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--sep); background: var(--glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+  .toolbar .title { font-weight: 650; font-size: 15px; letter-spacing: -0.02em; padding: 4px 8px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+  .toolbar .title:hover { background: var(--fill2); }
+  .toolbar .spacer { flex: 1; }
+  .work { flex: 1; display: flex; min-height: 0; }
+  .chat-col { flex: 1; display: flex; flex-direction: column; min-width: 340px; background: var(--window); }
+  .app.pv-hidden .preview-col { display: none; }
+  .chat { flex: 1; overflow-y: auto; padding: 24px 0 12px; scroll-behavior: smooth; }
+  .chat-inner { max-width: 760px; margin: 0 auto; padding: 0 22px; display: flex; flex-direction: column; gap: 14px; }
+
+  .bubble-user { align-self: flex-end; max-width: 82%; background: var(--blue); color: #fff; padding: 9px 14px; border-radius: 19px 19px 5px 19px; white-space: pre-wrap; word-wrap: break-word; animation: rise .25s ease; }
+  .note { align-self: center; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text2); background: var(--fill2); padding: 6px 12px; border-radius: 999px; max-width: 92%; animation: rise .25s ease; }
+  .note b { color: var(--text); font-weight: 600; }
+  .stage { font-size: 12px; color: var(--text2); font-weight: 600; margin: 6px 2px -4px; }
+  .group { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .card { background: var(--window); border-radius: var(--r); box-shadow: 0 0 0 .5px var(--sep), var(--shadow); overflow: hidden; animation: rise .3s ease; }
+  .card-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; font-size: 12.5px; }
+  .avatar { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .card-hd .who { font-weight: 600; }
+  .card-hd .model { color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-hd .spacer { flex: 1; }
+  .tag { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--fill); color: var(--text2); text-transform: uppercase; letter-spacing: .03em; }
+  .status { color: var(--text2); display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+  .spinner { width: 12px; height: 12px; border: 2px solid var(--fill); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; }
+  .card-bd { padding: 8px 14px 12px; white-space: pre-wrap; word-wrap: break-word; }
+  .card.err .card-bd { color: var(--red); }
+  .codechip { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; padding: 9px 12px; border-radius: 11px; background: var(--fill2); font-size: 12.5px; white-space: normal; }
+  .codechip .ic { width: 28px; height: 28px; border-radius: 8px; background: var(--window); display: grid; place-items: center; box-shadow: 0 0 0 .5px var(--sep); font-family: var(--mono); font-size: 11px; color: var(--text2); }
+  .codechip .t { flex: 1; } .codechip .t small { display: block; color: var(--text2); }
+  .codechip button { color: var(--blue); font-size: 12.5px; font-weight: 550; padding: 4px 8px; border-radius: 7px; }
+  .codechip button:hover { background: var(--blue-soft); }
+  pre.code { margin: 8px 0 0; max-height: 360px; overflow: auto; background: var(--fill2); border-radius: 10px; padding: 12px; font: 11.5px/1.5 var(--mono); white-space: pre; }
+  .card-ft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 12px 12px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 550; background: var(--fill); transition: background .15s, transform .1s; white-space: nowrap; }
+  .btn:hover { background: rgba(120,120,128,.2); }
+  .btn:active { transform: scale(.97); }
+  .btn.blue { background: var(--blue); color: #fff; }
+  .btn.blue:hover { filter: brightness(1.08); }
+  .btn.ghost { background: none; color: var(--blue); }
+  .btn.ghost:hover { background: var(--blue-soft); }
+  .btn:disabled { opacity: .4; pointer-events: none; }
+  .btn svg { width: 14px; height: 14px; }
+
+  /* ---------- Welcome ---------- */
+  .welcome { margin: 6vh auto 0; text-align: center; max-width: 640px; padding: 0 22px; animation: rise .4s ease; }
+  .welcome h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 8px; }
+  .welcome h1 span { background: linear-gradient(90deg, #5e5ce6, #0a84ff 50%, #30b0c7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .welcome p { color: var(--text2); font-size: 16px; margin: 0 0 28px; }
+  .starters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; text-align: left; }
+  .starter { background: var(--window); border-radius: var(--r); box-shadow: 0 0 0 .5px var(--sep), var(--shadow); padding: 14px; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+  .starter:hover { transform: translateY(-2px); box-shadow: 0 0 0 .5px var(--sep), 0 14px 36px rgba(0,0,0,.12); }
+  .starter .e { font-size: 22px; } .starter .h { font-weight: 600; margin-top: 6px; } .starter .d { color: var(--text2); font-size: 12.5px; }
+  .setup-banner { margin: 0 auto 22px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: var(--r); background: var(--blue-soft); }
+  .setup-banner .t { flex: 1; font-size: 13px; } .setup-banner b { display: block; }
+
+  /* ---------- Composer ---------- */
+  .composer-wrap { padding: 10px 22px 18px; }
+  .composer { max-width: 760px; margin: 0 auto; background: var(--window); border-radius: 22px; box-shadow: 0 0 0 .5px var(--sep), var(--shadow); padding: 8px 8px 8px 16px; transition: box-shadow .2s; }
+  .composer:focus-within { box-shadow: 0 0 0 .5px var(--blue), 0 0 0 4px var(--blue-soft), var(--shadow); }
+  .composer textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; padding: 6px 0 4px; max-height: 200px; min-height: 26px; font-size: 15px; }
+  .composer textarea::placeholder { color: var(--text3); }
+  .composer-row { display: flex; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; background: var(--fill); border-radius: 9px; padding: 2px; }
+  .composer-row { flex-wrap: wrap; row-gap: 6px; }
+  .seg button { white-space: nowrap; padding: 4px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 550; color: var(--text2); transition: all .2s; }
+  .seg button.on { background: var(--window); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px var(--sep); }
+  .pick { border: 0; outline: 0; background: var(--fill); border-radius: 9px; padding: 5px 8px; font-size: 12.5px; font-weight: 550; max-width: 180px; }
+  .send { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; transition: transform .15s, opacity .2s; flex-shrink: 0; }
+  .send:hover { transform: scale(1.06); }
+  .send:disabled { opacity: .3; transform: none; cursor: default; }
+  .send.stop { background: var(--text); color: var(--window); }
+  .send svg { width: 16px; height: 16px; }
+  .hint { max-width: 760px; margin: 7px auto 0; font-size: 11.5px; color: var(--text3); text-align: center; }
+
+  /* ---------- Preview ---------- */
+  .preview-col { width: 52%; flex-shrink: 0; border-left: 1px solid var(--sep); display: flex; flex-direction: column; background: var(--bg); padding: 14px; }
+  .pv-window { flex: 1; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--window); box-shadow: 0 0 0 .5px var(--sep), var(--shadow); min-height: 0; }
+  .pv-bar { height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid var(--sep); }
+  .pv-addr { flex: 1; text-align: center; font-size: 12px; color: var(--text2); background: var(--fill2); border-radius: 8px; padding: 4px 10px; margin: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-stage { flex: 1; display: flex; justify-content: center; background: var(--fill2); min-height: 0; overflow: auto; }
+  .pv-stage iframe { border: 0; width: 100%; height: 100%; background: #fff; transition: width .35s cubic-bezier(.2,.8,.2,1); }
+  .pv-stage.phone { padding: 18px 0; }
+  .pv-stage.phone iframe { width: 390px; max-width: 100%; border-radius: 26px; box-shadow: 0 0 0 8px #1d1d1f, var(--shadow-lg); }
+  .pv-empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--text2); padding: 30px; }
+  .pv-empty .big { font-size: 44px; opacity: .5; }
+  .pv-empty b { display: block; color: var(--text); margin-top: 8px; font-size: 15px; }
+
+  /* ---------- Sheet (settings) ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.32); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 50; animation: fade .2s ease; }
+  .scrim.open { display: flex; }
+  .sheet { width: min(600px, 94vw); max-height: 88vh; display: flex; flex-direction: column; background: var(--bg); border-radius: 18px; box-shadow: var(--shadow-lg); overflow: hidden; animation: pop .3s cubic-bezier(.2,.9,.3,1.2); }
+  .sheet-hd { display: flex; align-items: center; padding: 16px 18px 6px; }
+  .sheet-hd h2 { flex: 1; margin: 0; font-size: 20px; letter-spacing: -0.025em; }
+  .sheet-bd { overflow-y: auto; padding: 4px 18px 18px; }
+  .sheet-bd > p { color: var(--text2); font-size: 13px; margin: 0 0 14px; }
+  .group-title { font-size: 12px; color: var(--text2); margin: 16px 6px 6px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .03em; font-weight: 600; }
+  .group-title .pill { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--fill); color: var(--text2); }
+  .group-title .pill.on { background: rgba(48, 209, 88, .16); color: var(--green); }
+  .inset { background: var(--window); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 .5px var(--sep); }
+  .field { display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 44px; }
+  .field + .field { border-top: 1px solid var(--sep); }
+  .field label { width: 92px; flex-shrink: 0; font-size: 13.5px; }
+  .field input { flex: 1; border: 0; outline: 0; background: none; padding: 11px 0; font-size: 13.5px; min-width: 0; }
+  .field input::placeholder { color: var(--text3); }
+  .group-foot { font-size: 12px; color: var(--text2); margin: 6px 8px 0; }
+  .group-foot a { color: var(--blue); text-decoration: none; }
+  .sheet-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--sep); background: var(--glass); }
+
+  /* ---------- Menus, toasts ---------- */
+  .menu { position: fixed; z-index: 60; min-width: 180px; background: var(--glass); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border-radius: 11px; box-shadow: 0 0 0 .5px var(--sep), var(--shadow-lg); padding: 5px; animation: pop .16s ease; }
+  .menu button { display: flex; width: 100%; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 7px; font-size: 13px; text-align: left; }
+  .menu button:hover { background: var(--blue); color: #fff; }
+  .menu button.danger { color: var(--red); } .menu button.danger:hover { background: var(--red); color: #fff; }
+  .menu hr { border: 0; border-top: 1px solid var(--sep); margin: 4px 6px; }
+  .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--window); padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 550; z-index: 70; box-shadow: var(--shadow-lg); animation: toast 2.4s ease forwards; }
+
+  /* ---------- Knowledge ---------- */
+  .kb-ic { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 14px; background: linear-gradient(135deg, #ff9f0a, #ff375f); flex-shrink: 0; }
+  .sb-bottom .accounts-btn + .accounts-btn { margin-top: 2px; }
+  .switch { position: relative; width: 40px; height: 24px; flex-shrink: 0; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; background: var(--fill); border-radius: 999px; transition: background .25s; }
+  .switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { transform: translateX(16px); }
+  .lesson { padding: 10px 12px 10px 14px; }
+  .lesson + .lesson { border-top: 1px solid var(--sep); }
+  .lesson-hd { display: flex; align-items: center; gap: 10px; }
+  .lesson-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--fill2); display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+  .lt { font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ls { font-size: 11.5px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lesson-edit { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-edit input, .lesson-edit textarea, .fb-input { width: 100%; border: 0; outline: 0; background: var(--fill2); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+  .lesson-edit textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+  .lesson-edit input:focus, .lesson-edit textarea:focus, .fb-input:focus { box-shadow: 0 0 0 3px var(--blue-soft); }
+  .chev { transition: transform .2s; } .chev.open { transform: rotate(90deg); }
+  .empty-kb { padding: 22px; text-align: center; color: var(--text2); font-size: 13px; }
+  .watch-out { margin-top: 12px; background: var(--window); border-radius: 12px; box-shadow: 0 0 0 .5px var(--sep); overflow: hidden; }
+  .watch-out .wo-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; font-weight: 550; border-bottom: 1px solid var(--sep); }
+  .watch-out .wo-bd { padding: 10px 14px; white-space: pre-wrap; font-size: 13px; max-height: 260px; overflow-y: auto; }
+  .watch-out .wo-ft { display: flex; gap: 8px; justify-content: flex-end; padding: 0 12px 12px; }
+  .watch-out.err .wo-bd { color: var(--red); }
+  .frames { display: flex; gap: 4px; padding: 8px 12px 0; overflow-x: auto; }
+  .frames img { height: 44px; border-radius: 5px; }
+  .rate { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--fill2); transition: transform .15s, background .15s; }
+  .rate:hover { transform: scale(1.1); background: var(--fill); }
+  .rate.on { background: var(--blue-soft); }
+  .rate:disabled { opacity: .35; transform: none; cursor: default; }
+  .rate.on:disabled { opacity: 1; }
+  .fb { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .fb .lbl { font-size: 12.5px; color: var(--text2); }
+  .fb .row { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* ---------- Pictures ---------- */
+  .attach-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 0 4px; }
+  .thumb { position: relative; width: 58px; height: 58px; border-radius: 11px; overflow: hidden; box-shadow: 0 0 0 .5px var(--sep); animation: pop .2s ease; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,.62); color: #fff; font-size: 11px; line-height: 18px; text-align: center; padding: 0; }
+  .composer.drag { box-shadow: 0 0 0 2px var(--blue), 0 0 0 6px var(--blue-soft), var(--shadow); }
+  .bubble-imgs { align-self: flex-end; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: -8px; max-width: 82%; }
+  .bubble-imgs img { height: 96px; max-width: 200px; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 .5px var(--sep); }
+
+  /* ---------- Errors, mic ---------- */
+  .pv-err { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: rgba(255, 59, 48, .1); border-top: 1px solid var(--sep); font-size: 12.5px; animation: rise .25s ease; }
+  .pv-err .m { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-err .m b { color: var(--red); font-weight: 600; }
+  .icon-btn:disabled { opacity: .3; pointer-events: none; }
+  #micBtn.on { color: #fff; background: var(--red); animation: pulse 1.2s infinite; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.96); } }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+  @media (max-width: 1000px) {
+    .preview-col { position: fixed; inset: calc(52px + env(safe-area-inset-top)) 0 0 0; width: auto; z-index: 20; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .app:not(.pv-hidden) .chat-col { display: none; }
+  }
+  @media (max-width: 700px) {
+    .sidebar { position: fixed; z-index: 30; height: 100%; box-shadow: var(--shadow-lg); }
+    .app.sb-hidden .sidebar { box-shadow: none; }
+    .starters { grid-template-columns: 1fr; }
+    .chat-col { min-width: 0; }
+    .chat { overflow-x: hidden; }
+    .welcome { padding: 0; }
+    .setup-banner { flex-wrap: wrap; }
+    .setup-banner .t { min-width: 160px; }
+    .setup-banner .btn { width: 100%; justify-content: center; }
+    /* 16px stops iPhones zooming in when you tap a text box */
+    .composer textarea, .field input, .search input, .lesson-edit input, .lesson-edit textarea, .fb-input, .pick { font-size: 16px; }
+    .chat-inner { padding: 0 12px; }
+    .composer-wrap { padding: 8px 10px 12px; }
+    .welcome h1 { font-size: 28px; }
+    .toolbar .title { max-width: 50vw; }
+    .preview-col { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app no-anim" id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="brand"><div class="brand-mark">✦</div>Studio</div>
+      <button class="icon-btn" id="newProject" title="New project (Ctrl+N)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" placeholder="Search projects">
+    </div>
+    <div class="sb-label">Projects</div>
+    <div class="projects" id="projects"></div>
+    <div class="sb-bottom">
+      <button class="accounts-btn" id="installBtn" style="display:none">
+        <div class="kb-ic" style="background:linear-gradient(135deg,#5e5ce6,#0a84ff)">⬇︎</div>
+        <div><div class="t1">Install Studio</div><div class="t2" id="installSub">Use it like a normal app</div></div>
+      </button>
+      <button class="accounts-btn" id="openKB">
+        <div class="kb-ic">🧠</div>
+        <div><div class="t1">Knowledge</div><div class="t2" id="kbSub">Teach your AIs</div></div>
+      </button>
+      <button class="accounts-btn" id="openSettings">
+        <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
+        <div><div class="t1">AI Accounts</div><div class="t2" id="acctSub">None connected</div></div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <section class="main">
+    <div class="toolbar">
+      <button class="icon-btn" id="toggleSidebar" title="Show/hide projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      </button>
+      <div class="title" id="projTitle" title="Double-click to rename">New Project</div>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="togglePreview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>
+        <span>Hide Preview</span>
+      </button>
+    </div>
+
+    <div class="work">
+      <div class="chat-col">
+        <div class="chat" id="chat"><div class="chat-inner" id="chatInner"></div></div>
+        <div class="composer-wrap">
+          <div class="composer" id="composer">
+            <div class="attach-row" id="attachRow" style="display:none"></div>
+            <input type="file" id="imgInput" accept="image/*" multiple style="display:none">
+            <textarea id="prompt" rows="1" placeholder="Describe what you want to build…"></textarea>
+            <div class="composer-row">
+              <button class="icon-btn" id="videoBtn" title="Learn from a video">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+              </button>
+              <button class="icon-btn" id="imgBtn" title="Add a picture (or paste / drop one)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+              </button>
+              <button class="icon-btn" id="micBtn" title="Speak instead of typing" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              </button>
+              <div class="seg" id="modeSeg">
+                <button data-mode="auto" title="Picks the best AI for each request">Auto</button>
+                <button data-mode="single" title="Use one AI you choose">One AI</button>
+                <button data-mode="compare" title="Every AI builds its own version">Compare</button>
+                <button data-mode="council" title="Every AI drafts, then one combines the best parts">Team</button>
+              </div>
+              <select class="pick" id="pick" title="Which AI to use"></select>
+              <div style="flex:1"></div>
+              <button class="send" id="send" title="Send (Enter)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="hint" id="modeHint"></div>
+        </div>
+      </div>
+
+      <div class="preview-col">
+        <div class="pv-window">
+          <div class="pv-bar">
+            <div class="seg" id="deviceSeg">
+              <button data-dev="desktop" class="on" title="Desktop size">Desktop</button>
+              <button data-dev="phone" title="Phone size">Phone</button>
+            </div>
+            <button class="icon-btn" id="pvBack" title="Previous version">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <button class="icon-btn" id="pvFwd" title="Next version">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="pv-addr" id="pvAddr">Preview</div>
+            <button class="icon-btn" id="pvReload" title="Restart">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+            </button>
+            <button class="icon-btn" id="pvOpen" title="Open in a new tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </button>
+            <button class="icon-btn" id="pvDownload" title="Download as a file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            </button>
+          </div>
+          <div class="pv-empty" id="pvEmpty"><div><div class="big">✦</div><b>Nothing here yet</b>What you build will appear here, ready to try.</div></div>
+          <div class="pv-stage" id="pvStage" style="display:none">
+            <iframe id="frame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"></iframe>
+          </div>
+          <div class="pv-err" id="pvErr" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Settings sheet -->
+<div class="scrim" id="settings">
+  <div class="sheet" role="dialog" aria-label="AI Accounts">
+    <div class="sheet-hd"><h2>AI Accounts</h2>
+      <button class="icon-btn" data-close title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-bd">
+      <p>Connect at least one AI. Your keys stay on this computer and are only sent to that AI's own company. Leave a key empty to switch that AI off.</p>
+
+      <div class="group-title">Claude <span class="pill" id="st_claude"></span></div>
+      <div class="inset">
+        <div class="field"><label>API key</label><input type="password" id="k_claude" placeholder="sk-ant-…" autocomplete="off"></div>
+        <div class="field"><label>Model</label><input id="m_claude" placeholder="claude-opus-5-5"></div>
+        <div class="field"><label>Good at</label><input id="s_claude"></div>
+      </div>
+      <div class="group-foot">Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a></div>
+
+      <div class="group-title">OpenAI <span class="pill" id="st_openai"></span></div>
+      <div class="inset">
+        <div class="field"><label>API key</label><input type="password" id="k_openai" placeholder="sk-…" autocomplete="off"></div>
+        <div class="field"><label>Model</label><input id="m_openai" placeholder="gpt-5"></div>
+        <div class="field"><label>Good at</label><input id="s_openai"></div>
+      </div>
+      <div class="group-foot">Get a key at <a href="https://platform.openai.com" target="_blank" rel="noopener">platform.openai.com</a></div>
+
+      <div class="group-title">Gemini <span class="pill" id="st_gemini"></span></div>
+      <div class="inset">
+        <div class="field"><label>API key</label><input type="password" id="k_gemini" placeholder="AIza…" autocomplete="off"></div>
+        <div class="field"><label>Model</label><input id="m_gemini" placeholder="gemini-2.5-pro"></div>
+        <div class="field"><label>Good at</label><input id="s_gemini"></div>
+      </div>
+      <div class="group-foot">Get a key at <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></div>
+
+      <div class="group-title">Other AI <span class="pill" id="st_custom"></span></div>
+      <div class="inset">
+        <div class="field"><label>Name</label><input id="n_custom" placeholder="e.g. Grok, DeepSeek, Llama"></div>
+        <div class="field"><label>Address</label><input id="u_custom" placeholder="e.g. https://openrouter.ai/api/v1"></div>
+        <div class="field"><label>API key</label><input type="password" id="k_custom" placeholder="Leave empty for Ollama / LM Studio" autocomplete="off"></div>
+        <div class="field"><label>Model</label><input id="m_custom" placeholder="e.g. deepseek/deepseek-chat"></div>
+        <div class="field"><label>Good at</label><input id="s_custom"></div>
+      </div>
+      <div class="group-foot">Works with any OpenAI-compatible service: OpenRouter, Groq, xAI, DeepSeek, Mistral, or a local Ollama / LM Studio server.</div>
+      <div class="group-foot" style="margin-top:14px"><b>Good at</b> tells Auto which AI to pick for each task. Write it in your own words.</div>
+
+      <div class="group-title">Your projects &amp; knowledge</div>
+      <div class="inset">
+        <div class="field" style="justify-content:space-between"><span style="font-size:13.5px">Save a backup file</span><button class="btn" id="exportBtn">Export</button></div>
+        <div class="field" style="justify-content:space-between"><span style="font-size:13.5px">Load a backup file</span><button class="btn" id="importBtn">Import</button></div>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      <div class="group-foot">Each device keeps its own projects. To move them between your computer and phone, export here and import on the other device. Backups don't include your API keys.</div>
+      <div class="group-foot" style="margin-top:14px;text-align:center;color:var(--text3)" id="appVersion"></div>
+    </div>
+    <div class="sheet-ft">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn blue" id="saveSettings">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install help (iPhone/iPad and browsers without an install prompt) -->
+<div class="scrim" id="installHelp">
+  <div class="sheet" role="dialog" aria-label="Install Studio" style="width:min(420px,94vw)">
+    <div class="sheet-hd"><h2>Install Studio</h2>
+      <button class="icon-btn" data-close title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-bd" id="installSteps"></div>
+  </div>
+</div>
+
+<!-- Knowledge sheet -->
+<div class="scrim" id="knowledge">
+  <div class="sheet" role="dialog" aria-label="Knowledge">
+    <div class="sheet-hd"><h2>Knowledge</h2>
+      <button class="icon-btn" data-close title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-bd">
+      <p>Teach your AIs new things. Everything here is shared with every AI on every build, so they get better the more you teach them.</p>
+
+      <div class="group-title">Learn from a video</div>
+      <div class="inset">
+        <div class="field"><label>Source</label>
+          <div class="seg" id="vidSeg"><button data-src="link" class="on">YouTube link</button><button data-src="file">Video file</button></div>
+        </div>
+        <div class="field" id="vidLinkRow"><label>Link</label><input id="vidLink" placeholder="https://www.youtube.com/watch?v=…"></div>
+        <div class="field" id="vidFileRow" style="display:none"><label>File</label><input type="file" id="vidFile" accept="video/*"></div>
+        <div class="field"><label>Focus on</label><input id="vidFocus" placeholder="Optional, e.g. “the animations” or “how the menu works”"></div>
+      </div>
+      <div class="group-foot" id="vidHint"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn blue" id="watchBtn">Watch &amp; learn</button></div>
+      <div class="watch-out" id="watchOut" style="display:none"></div>
+
+      <div class="group-title">What your AIs know <span class="pill" id="kbCount"></span><span style="flex:1"></span><button class="btn ghost" id="addNote" style="text-transform:none;letter-spacing:0">+ Add a note</button></div>
+      <div class="inset" id="lessons"></div>
+      <div class="group-foot">Switch a lesson off to stop the AIs using it, without deleting it.</div>
+      <div class="group-foot" id="ratingsFoot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// AI providers
+// =====================================================================
+const DEFAULTS = { claude: 'claude-opus-5-5', openai: 'gpt-5', gemini: 'gemini-2.5-pro' };
+const STRENGTHS = {
+  claude: 'complex apps and games with lots of logic, careful bug-free code, polished design, fixing bugs',
+  openai: 'quick general builds, small tools and utilities, writing-heavy pages',
+  gemini: 'charts and dashboards, data-heavy pages, explainers and lessons',
+  custom: 'simple, fast, low-cost tasks'
+};
+const COLORS = { claude: 'var(--c-claude)', openai: 'var(--c-openai)', gemini: 'var(--c-gemini)', custom: 'var(--c-custom)' };
+const SYSTEM = `You are an expert software builder working inside a live-preview app used by non-programmers.
+When the user asks you to build or change something, reply with ONE complete, self-contained HTML file inside a single \`\`\`html code block.
+- Put all CSS in <style> and all JavaScript in <script> within that file. No build step. Load libraries from public CDNs only if truly needed.
+- It must work immediately in a browser iframe. Make it polished, modern, responsive and delightful by default.
+- When changing an existing build, return the FULL updated file, not a diff.
+- Before the code block, write 1-3 short, friendly, plain-English sentences on what you built or changed (no jargon). Nothing after the code block.
+If the user only asks a question, just answer it in plain English without code.`;
+
+const S = { get: (k, d = '') => localStorage.getItem('mab_' + k) ?? d, set: (k, v) => localStorage.setItem('mab_' + k, v) };
+
+// ---------- Knowledge: lessons every AI receives ----------
+const KB = {
+  all() { try { return JSON.parse(S.get('knowledge', '[]')); } catch { return []; } },
+  save(list) { S.set('knowledge', JSON.stringify(list)); renderKBSub(); },
+  add(k) { const list = KB.all(); list.unshift({ id: uid(), on: true, created: Date.now(), ...k }); KB.save(list); return list[0]; }
+};
+function buildSystem() {
+  const on = KB.all().filter(k => k.on && k.text.trim());
+  if (!on.length) return SYSTEM;
+  let txt = on.map(k => `### ${k.title}\n${k.text.trim()}`).join('\n\n');
+  if (txt.length > 16000) txt = txt.slice(0, 16000) + '\n…';
+  return SYSTEM + `\n\nKNOWLEDGE THE USER HAS TAUGHT YOU (from videos they had you watch, their notes, and their feedback on past builds). Apply it whenever it's relevant. The user's feedback and preferences take priority over general habits.\n\n${txt}`;
+}
+
+// ---------- Ratings: thumbs up/down per AI, used by Auto ----------
+const RATINGS = {
+  all() { try { return JSON.parse(S.get('ratings', '{}')); } catch { return {}; } },
+  add(pid, up) { const r = RATINGS.all(); r[pid] = r[pid] || { up: 0, down: 0 }; r[pid][up ? 'up' : 'down']++; S.set('ratings', JSON.stringify(r)); }
+};
+
+function providers() {
+  const list = [], st = id => S.get('s_' + id) || STRENGTHS[id];
+  if (S.get('k_claude')) list.push({ id: 'claude', label: 'Claude', model: S.get('m_claude') || DEFAULTS.claude, key: S.get('k_claude'), strengths: st('claude') });
+  if (S.get('k_openai')) list.push({ id: 'openai', label: 'OpenAI', model: S.get('m_openai') || DEFAULTS.openai, key: S.get('k_openai'), strengths: st('openai') });
+  if (S.get('k_gemini')) list.push({ id: 'gemini', label: 'Gemini', model: S.get('m_gemini') || DEFAULTS.gemini, key: S.get('k_gemini'), strengths: st('gemini') });
+  if (S.get('u_custom') && S.get('m_custom')) list.push({ id: 'custom', label: S.get('n_custom') || 'Other AI', model: S.get('m_custom'), key: S.get('k_custom'), base: S.get('u_custom').replace(/\/+$/, ''), strengths: st('custom') });
+  return list;
+}
+
+// ---------- Pictures in the conversation ----------
+// Messages store pictures as m.images = [{mime, data}]. Only the 3 most recent
+// messages with pictures re-send them, to keep requests small and cheap.
+function recentImages(history) {
+  let left = 3;
+  return [...history].reverse().map(m => {
+    if (!m.images?.length) return m;
+    if (left-- > 0) return m;
+    return { role: m.role, content: m.content + '\n(An earlier picture was attached here.)' };
+  }).reverse();
+}
+const toClaude = h => recentImages(h).map(m => Array.isArray(m.content) || !m.images?.length ? { role: m.role, content: m.content }
+  : { role: m.role, content: [...m.images.map(i => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text: m.content }] });
+const toOpenAI = h => recentImages(h).map(m => Array.isArray(m.content) || !m.images?.length ? { role: m.role, content: m.content }
+  : { role: m.role, content: [{ type: 'text', text: m.content }, ...m.images.map(i => ({ type: 'image_url', image_url: { url: `data:${i.mime};base64,${i.data}` } }))] });
+const toGemini = h => recentImages(h).map(m => ({ role: m.role === 'assistant' ? 'model' : 'user',
+  parts: [...(m.images || []).map(i => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: m.content }] }));
+
+async function* sseLines(resp) {
+  const reader = resp.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (line.startsWith('data:')) yield line.slice(5).trim();
+    }
+  }
+}
+
+async function checkResp(resp, who) {
+  if (resp.ok) return;
+  let detail = ''; try { detail = await resp.text(); } catch {}
+  const friendly = resp.status === 401 || resp.status === 403 ? 'The API key was rejected. Check it in AI Accounts.'
+    : resp.status === 404 ? 'That model name wasn\'t found. Check the Model field in AI Accounts.'
+    : resp.status === 429 ? 'Too many requests or out of credit. Wait a moment or check your account balance.'
+    : 'Something went wrong.';
+  throw new Error(`${who}: ${friendly}\n\nDetails (${resp.status}): ${detail.slice(0, 300)}`);
+}
+
+async function callClaude(p, history, onText, signal, system = buildSystem(), opts = {}) {
+  const model = opts.model || p.model;
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', signal,
+    headers: {
+      'content-type': 'application/json', 'x-api-key': p.key,
+      'anthropic-version': '2026-10-21',
+      'anthropic-beta': 'server-side-fallback-2026-07-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model, max_tokens: opts.maxTokens || 64000, stream: true, system,
+      thinking: { type: 'adaptive' },
+      output_config: { effort: opts.effort || 'high' },
+      // Server-side fallback if a request is declined; Haiku has no fallback option.
+      ...(/haiku/.test(model) ? {} : { fallbacks: 'default' }),
+      messages: toClaude(history)
+    })
+  });
+  await checkResp(resp, 'Claude');
+  let out = '';
+  for await (const d of sseLines(resp)) {
+    let ev; try { ev = JSON.parse(d); } catch { continue; }
+    if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') { out += ev.delta.text; onText(out); }
+    else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') { out += '\n\n(Claude declined this request.)'; onText(out); }
+    else if (ev.type === 'error') throw new Error('Claude: ' + (ev.error?.message || 'stream error'));
+  }
+  return out;
+}
+
+async function callOpenAICompat(p, history, onText, signal, system = buildSystem()) {
+  const headers = { 'content-type': 'application/json' };
+  if (p.key) headers.authorization = 'Bearer ' + p.key;
+  const resp = await fetch((p.base || 'https://api.openai.com/v1') + '/chat/completions', {
+    method: 'POST', signal, headers,
+    body: JSON.stringify({ model: p.model, stream: true, messages: [{ role: 'system', content: system }, ...toOpenAI(history)] })
+  });
+  await checkResp(resp, p.label);
+  let out = '';
+  for await (const d of sseLines(resp)) {
+    if (d === '[DONE]') break;
+    let ev; try { ev = JSON.parse(d); } catch { continue; }
+    const t = ev.choices?.[0]?.delta?.content;
+    if (t) { out += t; onText(out); }
+  }
+  return out;
+}
+
+function callGemini(p, history, onText, signal, system = buildSystem()) {
+  return callGeminiRaw(p, toGemini(history), onText, signal, system);
+}
+
+// Takes Gemini-format contents directly, so parts can include video and images.
+async function callGeminiRaw(p, contents, onText, signal, system) {
+  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:streamGenerateContent?alt=sse`, {
+    method: 'POST', signal,
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': p.key },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents })
+  });
+  await checkResp(resp, 'Gemini');
+  let out = '';
+  for await (const d of sseLines(resp)) {
+    let ev; try { ev = JSON.parse(d); } catch { continue; }
+    for (const part of ev.candidates?.[0]?.content?.parts || []) if (part.text && !part.thought) { out += part.text; onText(out); }
+  }
+  return out;
+}
+
+function callAI(p, history, onText, signal, system = buildSystem(), opts = {}) {
+  if (p.id === 'claude') return callClaude(p, history, onText, signal, system, opts);
+  if (p.id === 'gemini') return callGemini(p, history, onText, signal, system);
+  return callOpenAICompat(p, history, onText, signal, system);
+}
+
+// ---------- Auto routing ----------
+async function routeTask(list, history, signal) {
+  const lastMsg = history[history.length - 1];
+  const request = lastMsg.content + (lastMsg.images?.length ? ` (with ${lastMsg.images.length} attached picture${lastMsg.images.length > 1 ? 's' : ''})` : '');
+  const isFollowUp = history.length > 1;
+  const ratings = RATINGS.all();
+  const roster = list.map(p => {
+    const r = ratings[p.id];
+    return `- id "${p.id}": ${p.label} (${p.model}). Good at: ${p.strengths}` + (r ? `. The user has liked ${r.up} and disliked ${r.down} of its builds.` : '');
+  }).join('\n');
+  const system = `You route tasks to the best AI in a team. Reply with ONLY a JSON object, no other text:
+{"ai": "<one id from the list>", "mode": "single" | "council", "reason": "<one short, friendly sentence for a non-technical user>"}
+Pick the AI whose "Good at" description best fits the request. When two AIs fit similarly, prefer the one the user has liked more.
+Use "council" only for big, ambitious builds from scratch where several drafts merged together would clearly help (e.g. a full game or a multi-feature app) AND there are 2+ AIs. Use "single" for small builds, edits, tweaks, bug fixes and questions.
+Available AIs:
+${roster}`;
+  const prompt = (isFollowUp ? 'This is a follow-up change to an existing build.\n' : '') + 'Request: ' + request;
+  const claude = list.find(p => p.id === 'claude');
+  const router = claude || list[0];
+  const opts = claude ? { model: 'claude-haiku-5-5', effort: 'low', maxTokens: 2000 } : {};
+  try {
+    const out = await callAI(router, [{ role: 'user', content: prompt }], () => {}, signal, system, opts);
+    const json = JSON.parse(out.match(/\{[\s\S]*\}/)[0]);
+    const pick = list.find(p => p.id === json.ai);
+    if (!pick) throw new Error('unknown ai');
+    const mode = json.mode === 'council' && list.length > 1 && !isFollowUp ? 'council' : 'single';
+    return { pick, mode, reason: String(json.reason || '').slice(0, 200) };
+  } catch (e) {
+    if (e.name === 'AbortError') throw e;
+    return ruleRoute(list, request, isFollowUp);
+  }
+}
+
+function ruleRoute(list, text, isFollowUp) {
+  const t = text.toLowerCase(), has = id => list.find(p => p.id === id);
+  const rules = [
+    { re: /game|physics|3d|three\.js|canvas|simulat|app with|editor|bug|fix|broken|refactor/, ai: 'claude', why: 'it needs a lot of careful logic' },
+    { re: /chart|graph|dashboard|data|table|csv|statistic|explain|lesson|quiz/, ai: 'gemini', why: 'it\'s data- or explainer-heavy' },
+    { re: /landing|blog|copy|write|portfolio|resume|email|form|simple|quick|small/, ai: 'openai', why: 'it\'s a quick, general build' }
+  ];
+  for (const r of rules) if (r.re.test(t) && has(r.ai)) {
+    const big = !isFollowUp && list.length > 1 && /full|complete|entire|complex|advanced|multiplayer|with levels/.test(t);
+    return { pick: has(r.ai), mode: big ? 'council' : 'single', reason: `Because ${r.why}.` };
+  }
+  return { pick: has('claude') || list[0], mode: 'single', reason: 'Good all-rounder for this.' };
+}
+
+// =====================================================================
+// Storage (IndexedDB, so big projects fit)
+// =====================================================================
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('studio-builder', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('projects', { keyPath: 'id' });
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(mode) { return this.db.transaction('projects', mode).objectStore('projects'); },
+  all() { return new Promise(res => { const r = this.tx('readonly').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }); },
+  put(p) { return new Promise(res => { const r = this.tx('readwrite').put(p); r.onsuccess = r.onerror = () => res(); }); },
+  del(id) { return new Promise(res => { const r = this.tx('readwrite').delete(id); r.onsuccess = r.onerror = () => res(); }); }
+};
+const saveTimers = {};
+function save(p, now = false) {
+  p.updated = Date.now();
+  clearTimeout(saveTimers[p.id]);
+  const go = () => DB.put(JSON.parse(JSON.stringify(p)));
+  if (now) go(); else saveTimers[p.id] = setTimeout(go, 600);
+}
+
+// =====================================================================
+// State
+// =====================================================================
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+let projects = [];
+let activeId = null;
+const running = new Map(); // projectId -> AbortController
+const active = () => projects.find(p => p.id === activeId);
+
+function newProjectObj() {
+  return { id: uid(), name: 'New Project', emoji: '✨', created: Date.now(), updated: Date.now(), mode: 'auto', pick: '', entries: [], history: [], html: '', builtBy: '' };
+}
+
+function guessEmoji(t) {
+  t = t.toLowerCase();
+  const map = [[/game|snake|tetris|puzzle|play/, '🎮'], [/dashboard|chart|graph|data|stat/, '📊'], [/calc|math|convert/, '🧮'], [/todo|task|list|planner|habit/, '✅'],
+    [/music|sound|piano|drum|beat/, '🎵'], [/shop|store|cart|product/, '🛍️'], [/portfolio|resume|landing|website|site|page/, '🌐'], [/quiz|lesson|learn|study|flash/, '📚'],
+    [/weather|clock|timer|time/, '⏱️'], [/draw|paint|art|color/, '🎨'], [/recipe|food|cook/, '🍳'], [/chat|message/, '💬']];
+  for (const [re, e] of map) if (re.test(t)) return e;
+  return '✨';
+}
+function guessName(t) {
+  const clean = t.replace(/^(please\s+)?(can you\s+)?(build|make|create|design|write|code)\s+(me\s+)?(a|an|the)?\s*/i, '').replace(/[.!?].*$/s, '').trim();
+  const words = clean.split(/\s+/).slice(0, 5).join(' ');
+  return words ? words[0].toUpperCase() + words.slice(1) : 'New Project';
+}
+function ago(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 60) return 'Just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' hr ago';
+  if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+  return new Date(ts).toLocaleDateString();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+}
+
+// =====================================================================
+// Sidebar
+// =====================================================================
+function renderSidebar() {
+  const q = $('#search').value.trim().toLowerCase();
+  const list = [...projects].sort((a, b) => b.updated - a.updated).filter(p => !q || p.name.toLowerCase().includes(q));
+  $('#projects').innerHTML = list.map(p => `
+    <div class="proj ${p.id === activeId ? 'active' : ''}" data-id="${p.id}">
+      <div class="emoji">${p.emoji}</div>
+      <div class="meta"><div class="name">${esc(p.name)}</div><div class="sub">${running.has(p.id) ? 'Building…' : ago(p.updated)}</div></div>
+      ${running.has(p.id) ? '<div class="busy-dot"></div>' : ''}
+      <button class="more" title="More">•••</button>
+    </div>`).join('') || `<div style="padding:16px;color:var(--text3);font-size:13px;text-align:center">No matches</div>`;
+}
+
+$('#projects').addEventListener('click', e => {
+  const row = e.target.closest('.proj'); if (!row) return;
+  if (e.target.closest('.more')) { openProjMenu(row.dataset.id, e.target.closest('.more')); return; }
+  switchTo(row.dataset.id);
+});
+$('#projects').addEventListener('dblclick', e => { const row = e.target.closest('.proj'); if (row) startRename(row.dataset.id); });
+$('#search').addEventListener('input', renderSidebar);
+
+function openProjMenu(id, anchor) {
+  closeMenu();
+  const m = document.createElement('div'); m.className = 'menu'; m.id = 'menu';
+  m.innerHTML = `<button data-a="rename">✏️  Rename</button><button data-a="dup">⧉  Duplicate</button><button data-a="dl">⬇︎  Download build</button><hr><button data-a="del" class="danger">🗑  Delete</button>`;
+  document.body.appendChild(m);
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.min(r.left, innerWidth - 200) + 'px'; m.style.top = (r.bottom + 4) + 'px';
+  m.onclick = ev => {
+    const a = ev.target.closest('button')?.dataset.a; closeMenu();
+    const p = projects.find(x => x.id === id); if (!p) return;
+    if (a === 'rename') startRename(id);
+    if (a === 'dup') { const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.name = p.name + ' copy'; c.created = Date.now(); projects.push(c); save(c, true); switchTo(c.id); toast('Project duplicated'); }
+    if (a === 'dl') { if (p.html) download(p.html, p.name); else toast('Nothing built yet'); }
+    if (a === 'del') deleteProject(id);
+  };
+  setTimeout(() => addEventListener('click', closeMenu, { once: true }), 0);
+}
+function closeMenu() { $('#menu')?.remove(); }
+
+function startRename(id) {
+  if (id !== activeId) switchTo(id);
+  const row = document.querySelector(`.proj[data-id="${id}"] .name`); if (!row) return;
+  const p = projects.find(x => x.id === id);
+  row.innerHTML = `<input class="name-input" value="${esc(p.name)}">`;
+  const inp = row.querySelector('input'); inp.focus(); inp.select();
+  const done = keep => { if (keep && inp.value.trim()) { p.name = inp.value.trim(); save(p, true); } renderSidebar(); renderTitle(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); };
+  inp.onblur = () => done(true);
+}
+
+async function deleteProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (!confirm(`Delete “${p.name}”? This can't be undone.`)) return;
+  running.get(id)?.abort(); running.delete(id);
+  projects = projects.filter(x => x.id !== id);
+  await DB.del(id);
+  if (!projects.length) { const n = newProjectObj(); projects.push(n); save(n, true); }
+  if (id === activeId) activeId = [...projects].sort((a, b) => b.updated - a.updated)[0].id;
+  S.set('active', activeId);
+  renderAll(); toast('Project deleted');
+}
+
+function createProject() {
+  // Reuse an untouched empty project instead of piling up blanks.
+  const blank = projects.find(p => !p.entries.length);
+  if (blank) { switchTo(blank.id); $('#prompt').focus(); return; }
+  const p = newProjectObj(); projects.push(p); save(p, true);
+  switchTo(p.id); $('#prompt').focus();
+}
+$('#newProject').onclick = createProject;
+
+function switchTo(id) {
+  activeId = id; S.set('active', id);
+  renderAll();
+  if (innerWidth <= 700) $('#app').classList.add('sb-hidden');
+}
+
+// =====================================================================
+// Chat rendering
+// =====================================================================
+const chatInner = $('#chatInner'), chatEl = $('#chat');
+const nearBottom = () => chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 120;
+const scrollDown = (force) => { if (force || nearBottom()) chatEl.scrollTop = chatEl.scrollHeight; };
+
+function renderTitle() { const p = active(); $('#projTitle').textContent = p ? p.name : ''; document.title = (p ? p.name + ' — ' : '') + 'Studio'; }
+
+function splitText(text) {
+  // Returns {before, code, lang, closed} where code is the first fenced block.
+  const i = text.indexOf('```');
+  if (i < 0) return { before: text, code: null };
+  const rest = text.slice(i + 3); const nl = rest.indexOf('\n');
+  const lang = nl >= 0 ? rest.slice(0, nl).trim() : '';
+  const body = nl >= 0 ? rest.slice(nl + 1) : '';
+  const end = body.indexOf('```');
+  return { before: text.slice(0, i).trim(), code: end >= 0 ? body.slice(0, end) : body, lang, closed: end >= 0, after: end >= 0 ? body.slice(end + 3).trim() : '' };
+}
+
+function extractHTML(text) {
+  const blocks = [...text.matchAll(/```(?:html|HTML)?\s*\n([\s\S]*?)(?:```|$)/g)].map(m => m[1]);
+  const good = blocks.filter(b => /<(html|body|div|canvas|script|!doctype)/i.test(b));
+  return good.length ? good[good.length - 1] : '';
+}
+
+function cardHTML(e) {
+  const initial = (e.label || '?')[0].toUpperCase();
+  const st = e.status === 'thinking' ? '<span class="spinner"></span>Thinking'
+    : e.status === 'writing' ? '<span class="spinner"></span>Writing'
+    : e.status === 'error' ? 'Couldn\'t finish' : '';
+  let body = '';
+  if (e.status === 'error') body = esc(e.error || 'Error');
+  else {
+    const s = splitText(e.text || '');
+    body = esc(s.before);
+    if (s.code !== null) {
+      const lines = s.code.split('\n').length;
+      body += `<div class="codechip"><div class="ic">&lt;/&gt;</div><div class="t">${s.closed ? 'Code ready' : 'Writing code…'}<small>${lines} lines</small></div><button data-act="code" data-id="${e.id}">${e.showCode ? 'Hide' : 'View'} code</button></div>`;
+      if (e.showCode) body += `<pre class="code">${esc(s.code)}</pre>`;
+      if (s.after) body += '\n' + esc(s.after);
+    }
+  }
+  let foot = '';
+  if (e.status === 'done') {
+    const rated = !!e.rating;
+    foot = `<div class="card-ft">
+      ${e.html ? `<button class="btn" data-act="show" data-id="${e.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Show this version</button>
+      <button class="btn" data-act="explain" data-id="${e.id}" title="Have the AI explain how it works and what to try next">💡 Explain it</button>` : ''}
+      <span style="flex:1"></span>
+      <button class="rate ${e.rating === 'up' ? 'on' : ''}" data-act="up" data-id="${e.id}" title="I like this" ${rated ? 'disabled' : ''}>👍</button>
+      <button class="rate ${e.rating === 'down' ? 'on' : ''}" data-act="down" data-id="${e.id}" title="Not quite right" ${rated ? 'disabled' : ''}>👎</button>
+    </div>`;
+    if (e.fb) foot += `<div class="fb"><div class="lbl">What should it do better? Your AIs will remember this for every future build.</div>
+      <textarea class="fb-input" rows="2" placeholder="e.g. Use bigger buttons, and always add a dark mode"></textarea>
+      <div class="row"><button class="btn" data-act="fbskip" data-id="${e.id}">Skip</button><button class="btn" data-act="fbsave" data-id="${e.id}">Remember</button><button class="btn blue" data-act="fbfix" data-id="${e.id}">Remember &amp; fix now</button></div></div>`;
+  }
+  return `<div class="card ${e.status === 'error' ? 'err' : ''}" data-id="${e.id}">
+    <div class="card-hd"><div class="avatar" style="background:${COLORS[e.pid] || 'var(--text3)'}">${esc(initial)}</div>
+      <span class="who">${esc(e.label)}</span><span class="model">${esc(e.model)}</span>${e.tag ? `<span class="tag">${esc(e.tag)}</span>` : ''}
+      <span class="spacer"></span><span class="status">${st}</span></div>
+    <div class="card-bd">${body || (e.status === 'thinking' ? '<span style="color:var(--text3)">Working on it…</span>' : '')}</div>
+    ${foot}
+  </div>`;
+}
+
+function entryHTML(e) {
+  if (e.kind === 'user') return (e.thumbs?.length ? `<div class="bubble-imgs">${e.thumbs.map(t => `<img src="${t}" alt="">`).join('')}</div>` : '') + `<div class="bubble-user">${esc(e.text)}</div>`;
+  if (e.kind === 'note') return `<div class="note">🧭 <span><b>${esc(e.title)}</b>${e.sub ? ' · ' + esc(e.sub) : ''}</span></div>`;
+  if (e.kind === 'stage') return `<div class="stage">${esc(e.text)}</div>`;
+  if (e.kind === 'ai') return cardHTML(e);
+  if (e.kind === 'group') return `<div class="group">${e.children.map(cardHTML).join('')}</div>`;
+  if (e.kind === 'error') return `<div class="card err"><div class="card-bd">${esc(e.text)}</div></div>`;
+  return '';
+}
+
+const IDEAS = [
+  ['🎮', 'A game', 'Build a colorful snake game with a high-score counter and sound effects'],
+  ['🌐', 'A website', 'Make a beautiful one-page website for my bakery with a menu and contact section'],
+  ['🧮', 'A handy tool', 'Create a tip calculator that splits the bill between friends'],
+  ['📊', 'A dashboard', 'Build a personal budget dashboard with charts where I can add expenses'],
+  ['🧩', 'A puzzle', 'Make a memory card-matching game with cute emoji cards, a timer and a move counter'],
+  ['✅', 'A planner', 'Build a habit tracker where I tick off daily habits and see my streaks'],
+  ['🎵', 'Music', 'Create a drum machine with 8 sounds I can play by clicking pads or pressing keys'],
+  ['📚', 'A study aid', 'Make a flashcard app where I can add my own cards and quiz myself'],
+  ['🎨', 'Art', 'Build a drawing app with brush sizes, colors, undo and a save-as-image button'],
+  ['⏱️', 'A timer', 'Create a beautiful Pomodoro focus timer with calming sounds and session stats'],
+  ['🍳', 'Recipes', 'Make a recipe box where I can save recipes and scale ingredients for more people'],
+  ['🚀', 'An arcade game', 'Build a space shooter where I dodge asteroids, collect power-ups and beat my high score'],
+  ['🌦️', 'A widget', 'Make a pretty world clock that shows the time and day/night in 6 cities'],
+  ['🃏', 'A party game', 'Build a "would you rather" game with funny questions for a group of friends'],
+  ['💌', 'A surprise', 'Create an animated birthday card with confetti and a personal message'],
+  ['🗺️', 'A quiz', 'Make a flags-of-the-world quiz with scores, levels and a leaderboard']
+];
+const pickIdeas = n => [...IDEAS].sort(() => Math.random() - 0.5).slice(0, n);
+
+function welcomeHTML() {
+  const connected = providers().length;
+  const starters = pickIdeas(4);
+  return `<div class="welcome">
+    <h1>What would you like to <span>build</span>?</h1>
+    <p>Describe it in your own words. The AIs build it, and you can try it right away.</p>
+    ${connected ? '' : `<div class="setup-banner"><div style="font-size:22px">🔑</div><div class="t"><b>First, connect an AI</b>Add a key for Claude, OpenAI, Gemini or another AI. It takes about a minute.</div><button class="btn blue" id="bannerSetup">Connect</button></div>`}
+    <div class="starters">${starters.map(([e, h, d]) => `<button class="starter" data-prompt="${esc(d)}"><div class="e">${e}</div><div class="h">${h}</div><div class="d">${esc(d)}</div></button>`).join('')}</div>
+    <button class="btn ghost" id="moreIdeas" style="margin-top:14px">↻ More ideas</button>
+  </div>`;
+}
+
+function renderChat() {
+  const p = active();
+  if (!p.entries.length) {
+    chatInner.innerHTML = welcomeHTML();
+    $('#bannerSetup')?.addEventListener('click', openSettings);
+    $('#moreIdeas').onclick = renderChat;
+    chatInner.querySelectorAll('.starter').forEach(b => b.onclick = () => { $('#prompt').value = b.dataset.prompt; autosize(); $('#prompt').focus(); });
+    return;
+  }
+  chatInner.innerHTML = p.entries.map(entryHTML).join('');
+  scrollDown(true);
+}
+
+// Live-update one AI card while it streams (only if that project is on screen).
+const pending = new Map();
+function refreshCard(p, e) {
+  if (p.id !== activeId) return;
+  if (pending.has(e.id)) return;
+  pending.set(e.id, requestAnimationFrame(() => {
+    pending.delete(e.id);
+    const el = chatInner.querySelector(`.card[data-id="${e.id}"]`);
+    if (!el) return;
+    const stick = nearBottom();
+    el.outerHTML = cardHTML(e);
+    if (stick) scrollDown(true);
+  }));
+}
+
+function findEntry(p, id) {
+  for (const e of p.entries) {
+    if (e.id === id) return e;
+    if (e.kind === 'group') { const c = e.children.find(c => c.id === id); if (c) return c; }
+  }
+}
+
+chatInner.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const p = active(), e = findEntry(p, b.dataset.id); if (!e) return;
+  if (b.dataset.act === 'code') { e.showCode = !e.showCode; refreshCard(p, e); }
+  if (b.dataset.act === 'show') {
+    setPreview(p, e.html, e.label);
+    // In Compare, the version you pick becomes the one later changes build on.
+    if (e.turn != null && p.history[e.turn]) p.history[e.turn] = { role: 'assistant', content: e.text };
+    // An older card: tell the AI next time that this is the version to change.
+    else if (e.html !== extractHTML(p.history[p.history.length - 1]?.content || '')) p.restored = true;
+    save(p); toast(`Showing ${e.label}'s version`);
+  }
+  if (b.dataset.act === 'explain') {
+    if (running.has(p.id)) { toast('Still working on the last request'); return; }
+    const prov = providers().find(x => x.id === e.pid);
+    if (!prov) { toast(`${e.label} isn't connected any more`); return; }
+    setPreview(p, e.html, e.label);
+    const isLatest = e.html === extractHTML(p.history[p.history.length - 1]?.content || '');
+    p.restored = !isLatest; // an older card: include its code so the AI explains that one
+    $('#prompt').value = `Explain ${isLatest ? 'the app' : 'this version of the app'} in simple, friendly words: what it does, how to use it, and how it works behind the scenes (no jargon). Then suggest 3 fun or useful things I could ask you to add next. Please don't include any code.`;
+    send(p, { prov, display: `💡 Explain ${isLatest ? 'it' : 'this version'}` });
+  }
+  if (b.dataset.act === 'up' || b.dataset.act === 'down') {
+    if (e.rating) return;
+    const up = b.dataset.act === 'up';
+    e.rating = up ? 'up' : 'down'; e.fb = !up;
+    RATINGS.add(e.pid, up); refreshCard(p, e); save(p);
+    if (up) toast(`Thanks! Auto will pick ${e.label} more for jobs like this`);
+    else setTimeout(() => chatInner.querySelector(`.card[data-id="${e.id}"] .fb-input`)?.focus(), 60);
+  }
+  if (['fbsave', 'fbfix', 'fbskip'].includes(b.dataset.act)) {
+    const t = b.closest('.card').querySelector('.fb-input')?.value.trim() || '';
+    e.fb = false; refreshCard(p, e); save(p);
+    if (b.dataset.act === 'fbskip' || !t) return;
+    KB.add({ kind: 'feedback', title: t.length > 48 ? t.slice(0, 46) + '…' : t, text: t, source: `Your feedback on ${e.label} · ${p.name}` });
+    renderLessons();
+    if (b.dataset.act === 'fbfix') { $('#prompt').value = `Please improve it: ${t}`; send(p); }
+    else toast('Got it. All your AIs will remember that');
+  }
+});
+
+// =====================================================================
+// Preview
+// =====================================================================
+// Every build is kept as a version, so you can step back and forward.
+function setPreview(p, html, by) {
+  p.versions = p.versions || [];
+  let i = p.versions.findIndex(v => v.html === html);
+  if (i < 0) {
+    p.versions.push({ html, by, at: Date.now() });
+    if (p.versions.length > 40) p.versions.shift();
+    i = p.versions.length - 1;
+  }
+  p.vi = i; p.html = html; p.builtBy = by; p.restored = false;
+  save(p); if (p.id === activeId) renderPreview();
+}
+function goVersion(delta) {
+  const p = active(), n = (p.versions || []).length;
+  const i = Math.max(0, Math.min(n - 1, (p.vi ?? n - 1) + delta));
+  if (i === p.vi) return;
+  const v = p.versions[i];
+  p.vi = i; p.html = v.html; p.builtBy = v.by;
+  // The next request should change this version, not the newest one.
+  p.restored = true;
+  save(p); renderPreview();
+  toast(`Version ${i + 1} of ${n}${i === n - 1 ? ' (newest)' : ''}`);
+}
+$('#pvBack').onclick = () => goVersion(-1);
+$('#pvFwd').onclick = () => goVersion(1);
+
+// A tiny script added to the preview (not to downloads) that reports crashes back here.
+const PROBE = `<script>(function(){function s(m){try{parent.postMessage({studioError:String(m).slice(0,300)},'*')}catch(e){}}addEventListener('error',function(e){if(e.message)s(e.message+(e.lineno?' (line '+e.lineno+')':''))});addEventListener('unhandledrejection',function(e){s((e.reason&&e.reason.message)||e.reason)});var ce=console.error;console.error=function(){s([].slice.call(arguments).join(' '));return ce.apply(console,arguments)}})();<\/script>`;
+function instrument(html) {
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, m => m + PROBE);
+  if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, m => m + PROBE);
+  if (/^\s*<!doctype[^>]*>/i.test(html)) return html.replace(/^\s*<!doctype[^>]*>/i, m => m + PROBE);
+  return PROBE + html;
+}
+let pvErrors = [], lastSrc = null;
+function loadFrame(html) { pvErrors = []; renderErrors(); lastSrc = html; $('#frame').srcdoc = html ? instrument(html) : ''; }
+addEventListener('message', e => {
+  if (e.source !== $('#frame').contentWindow || !e.data || !e.data.studioError) return;
+  const m = String(e.data.studioError);
+  if (!pvErrors.includes(m) && pvErrors.length < 6) { pvErrors.push(m); renderErrors(); }
+});
+function renderErrors() {
+  const el = $('#pvErr');
+  if (!pvErrors.length) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = `<span>⚠️</span><span class="m"><b>Your app hit a problem:</b> ${esc(pvErrors[0])}</span>${pvErrors.length > 1 ? `<span class="tag">+${pvErrors.length - 1} more</span>` : ''}<button class="btn blue" id="fixErr">Fix it</button>`;
+  $('#fixErr').onclick = () => {
+    const p = active();
+    if (running.has(p.id)) { toast('Still working on the last request'); return; }
+    const many = pvErrors.length > 1;
+    $('#prompt').value = `When I run the app it shows ${many ? 'these errors' : 'this error'}:\n${pvErrors.map(x => '• ' + x).join('\n')}\nPlease fix ${many ? 'them' : 'it'}.`;
+    send(p);
+  };
+}
+
+function renderPreview() {
+  const p = active();
+  const has = !!p.html, n = (p.versions || []).length, vi = p.vi ?? n - 1;
+  $('#pvEmpty').style.display = has ? 'none' : '';
+  $('#pvStage').style.display = has ? '' : 'none';
+  $('#pvAddr').textContent = has ? `${p.name}${n > 1 ? ` · v${vi + 1} of ${n}` : ''}${p.builtBy ? ' · ' + p.builtBy : ''}` : 'Preview';
+  ['#pvReload', '#pvOpen', '#pvDownload'].forEach(s => $(s).disabled = !has);
+  $('#pvBack').disabled = !has || vi <= 0;
+  $('#pvFwd').disabled = !has || vi >= n - 1;
+  if ((p.html || '') !== lastSrc) loadFrame(p.html || '');
+}
+function download(html, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = (name || 'my-build').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.html';
+  a.click(); toast('Downloaded');
+}
+$('#pvReload').onclick = () => { const h = active().html; $('#frame').srcdoc = ''; setTimeout(() => loadFrame(h), 30); };
+$('#pvOpen').onclick = () => window.open(URL.createObjectURL(new Blob([active().html], { type: 'text/html' })), '_blank');
+$('#pvDownload').onclick = () => download(active().html, active().name);
+$('#deviceSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#deviceSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('#pvStage').classList.toggle('phone', b.dataset.dev === 'phone');
+};
+// When the preview is hidden, let people know a new build is ready to try.
+function nudgePreview(p) {
+  if (p.id === activeId && $('#app').classList.contains('pv-hidden')) toast('Ready! Tap “Show Preview” to try it');
+}
+$('#togglePreview').onclick = () => {
+  const hidden = $('#app').classList.toggle('pv-hidden');
+  $('#togglePreview span').textContent = hidden ? 'Show Preview' : 'Hide Preview';
+  S.set('pvHidden', hidden ? '1' : '');
+};
+$('#toggleSidebar').onclick = () => $('#app').classList.toggle('sb-hidden');
+// On phones the project list floats over the page; tapping outside it closes it.
+document.querySelector('.main').addEventListener('click', e => {
+  if (innerWidth <= 700 && !e.target.closest('#toggleSidebar')) $('#app').classList.add('sb-hidden');
+});
+
+// =====================================================================
+// Composer
+// =====================================================================
+const MODE_HINTS = {
+  auto: 'Auto picks the best AI for each request, and brings in the whole team for big builds.',
+  single: 'One AI you choose does the work.',
+  compare: 'Every connected AI builds its own version. Pick the one you like.',
+  council: 'Every AI makes a draft, then the AI you choose combines the best parts.'
+};
+function renderComposer() {
+  const p = active(), list = providers(), busy = running.has(p.id);
+  $('#modeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === p.mode));
+  const pick = $('#pick');
+  pick.innerHTML = list.map(x => `<option value="${x.id}">${esc(x.label)}</option>`).join('');
+  if (list.some(x => x.id === p.pick)) pick.value = p.pick;
+  pick.style.display = (p.mode === 'single' || p.mode === 'council') && list.length ? '' : 'none';
+  pick.title = p.mode === 'council' ? 'Which AI combines the drafts' : 'Which AI to use';
+  $('#modeHint').textContent = MODE_HINTS[p.mode] + (list.length ? '' : ' — connect an AI first.');
+  const send = $('#send');
+  send.classList.toggle('stop', busy);
+  send.title = busy ? 'Stop' : 'Send (Enter)';
+  send.innerHTML = busy
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  $('#prompt').placeholder = p.entries.length ? 'Ask for a change… e.g. “make it dark mode”' : 'Describe what you want to build…';
+}
+$('#modeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; active().mode = b.dataset.mode; save(active()); renderComposer(); };
+$('#pick').onchange = () => { active().pick = $('#pick').value; save(active()); };
+
+const autosize = () => { const t = $('#prompt'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'; };
+$('#prompt').addEventListener('input', autosize);
+$('#prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); onSend(); } });
+$('#send').onclick = onSend;
+
+// ---------- Pictures: pick, paste or drop ----------
+let attachments = []; // [{id, mime, data (base64), thumb (data URL)}]
+async function shrink(file, max, quality) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
+}
+async function addImages(files) {
+  const imgs = [...files].filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  for (const f of imgs) {
+    if (attachments.length >= 6) { toast('Up to 6 pictures at a time'); break; }
+    try {
+      const full = await shrink(f, 1400, 0.85), thumb = await shrink(f, 220, 0.75);
+      attachments.push({ id: uid(), mime: 'image/jpeg', data: full.split(',')[1], thumb });
+    } catch { toast('Couldn\'t read that picture'); }
+  }
+  renderAttachments(); $('#prompt').focus();
+  if (!$('#prompt').value) { $('#prompt').placeholder = 'What should I do with it? e.g. “make my app look like this”'; }
+}
+function renderAttachments() {
+  const row = $('#attachRow');
+  row.style.display = attachments.length ? '' : 'none';
+  row.innerHTML = attachments.map(a => `<div class="thumb"><img src="${a.thumb}" alt=""><button data-rm="${a.id}" title="Remove">✕</button></div>`).join('');
+}
+$('#attachRow').onclick = e => { const id = e.target.dataset.rm; if (id) { attachments = attachments.filter(a => a.id !== id); renderAttachments(); } };
+$('#imgBtn').onclick = () => $('#imgInput').click();
+$('#imgInput').onchange = () => { addImages($('#imgInput').files); $('#imgInput').value = ''; };
+$('#prompt').addEventListener('paste', e => { const files = [...(e.clipboardData?.files || [])]; if (files.some(f => f.type.startsWith('image/'))) { e.preventDefault(); addImages(files); } });
+const comp = $('#composer');
+['dragenter', 'dragover'].forEach(t => comp.addEventListener(t, e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); comp.classList.add('drag'); } }));
+['dragleave', 'drop'].forEach(t => comp.addEventListener(t, () => comp.classList.remove('drag')));
+comp.addEventListener('drop', e => { e.preventDefault(); addImages(e.dataTransfer.files); });
+
+// ---------- Voice input (browsers with speech recognition, e.g. Chrome, Edge, Safari) ----------
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+if (SpeechRec) {
+  $('#micBtn').style.display = '';
+  $('#micBtn').onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SpeechRec();
+    rec.lang = navigator.language || 'en-US';
+    rec.interimResults = true; rec.continuous = true;
+    const base = $('#prompt').value.trim();
+    rec.onresult = e => {
+      let t = ''; for (const r of e.results) t += r[0].transcript;
+      $('#prompt').value = (base ? base + ' ' : '') + t.trim(); autosize();
+    };
+    rec.onerror = e => toast(e.error === 'not-allowed' ? 'Microphone access was blocked' : e.error === 'no-speech' ? 'Didn\'t hear anything' : 'Voice input isn\'t available here');
+    rec.onend = () => { rec = null; $('#micBtn').classList.remove('on'); $('#micBtn').title = 'Speak instead of typing'; $('#prompt').focus(); };
+    try { rec.start(); $('#micBtn').classList.add('on'); $('#micBtn').title = 'Stop listening'; toast('Listening… click the mic again when you\'re done'); }
+    catch { rec = null; toast('Voice input isn\'t available here'); }
+  };
+}
+
+function onSend() {
+  const p = active();
+  if (running.has(p.id)) { running.get(p.id).abort(); return; }
+  if (rec) rec.stop();
+  send(p);
+}
+
+// =====================================================================
+// Running the AIs
+// =====================================================================
+function aiEntry(p, prov, tag = '') {
+  return { id: uid(), kind: 'ai', pid: prov.id, label: prov.label, model: prov.model, tag, text: '', status: 'thinking', html: '' };
+}
+function pushEntry(p, e) {
+  p.entries.push(e);
+  if (p.id === activeId) {
+    if (p.entries.length === 1) chatInner.innerHTML = '';
+    chatInner.insertAdjacentHTML('beforeend', entryHTML(e));
+    scrollDown(true);
+  }
+  save(p);
+}
+async function runOne(p, prov, msgs, signal, e) {
+  try {
+    const out = await callAI(prov, msgs, t => { e.text = t; e.status = 'writing'; refreshCard(p, e); }, signal);
+    e.text = out; e.status = 'done'; e.html = extractHTML(out);
+    refreshCard(p, e); save(p);
+    return out;
+  } catch (err) {
+    e.status = 'error'; e.error = err.name === 'AbortError' ? 'Stopped.' : String(err.message || err);
+    refreshCard(p, e); save(p);
+    if (err.name === 'AbortError') throw err;
+    return null;
+  }
+}
+
+async function runSingle(p, prov, signal) {
+  const e = aiEntry(p, prov); pushEntry(p, e);
+  const out = await runOne(p, prov, p.history, signal, e);
+  if (e.html) { setPreview(p, e.html, prov.label); nudgePreview(p); }
+  return out;
+}
+
+async function runCompare(p, list, signal) {
+  pushEntry(p, { id: uid(), kind: 'stage', text: `${list.length} AIs are each building their own version` });
+  const g = { id: uid(), kind: 'group', children: list.map(x => aiEntry(p, x)) };
+  pushEntry(p, g);
+  const turn = p.history.length; // where the reply will sit in history
+  let first = null;
+  await Promise.all(list.map(async (prov, i) => {
+    const e = g.children[i]; e.turn = turn;
+    const out = await runOne(p, prov, p.history, signal, e);
+    if (out && e.html && !first) { first = out; setPreview(p, e.html, prov.label); }
+  }));
+  return first || g.children.find(c => c.text)?.text || null;
+}
+
+async function runCouncil(p, list, lead, signal) {
+  pushEntry(p, { id: uid(), kind: 'stage', text: `Step 1 · ${list.length} AIs each make a draft` });
+  const g = { id: uid(), kind: 'group', children: list.map(x => aiEntry(p, x, 'draft')) };
+  pushEntry(p, g);
+  const drafts = await Promise.all(list.map((prov, i) => runOne(p, prov, p.history, signal, g.children[i]).then(out => out && { prov, out })));
+  const ok = drafts.filter(Boolean);
+  if (!ok.length) return null;
+  pushEntry(p, { id: uid(), kind: 'stage', text: `Step 2 · ${lead.label} combines the best parts` });
+  const last = p.history[p.history.length - 1].content;
+  const briefing = ok.map((d, i) => `=== Draft ${i + 1} by ${d.prov.label} (${d.prov.model}) ===\n${d.out}`).join('\n\n');
+  const msgs = [...p.history.slice(0, -1), { ...p.history[p.history.length - 1], content:
+    `${last}\n\n---\nSeveral AI builders each produced a draft for this request. Review them critically: note what each does best and any bugs.\nThen produce ONE final, improved, complete HTML file that combines the best ideas and fixes the problems. Start with 2-3 friendly sentences on what you took from which draft.\n\n${briefing}` }];
+  const e = aiEntry(p, lead, 'final'); pushEntry(p, e);
+  const out = await runOne(p, lead, msgs, signal, e);
+  if (e.html) { setPreview(p, e.html, lead.label + ' + team'); nudgePreview(p); }
+  return out;
+}
+
+async function send(p, opts = {}) {
+  if (running.has(p.id)) { toast('Still working on the last request'); return; }
+  let text = $('#prompt').value.trim();
+  const imgs = attachments.slice();
+  if (!text && !imgs.length) { $('#prompt').focus(); return; }
+  const list = providers();
+  if (!list.length) { openSettings(); toast('Connect an AI first'); return; }
+  const typed = !!text;
+  if (!text) text = imgs.length > 1 ? 'Use these pictures.' : 'Use this picture.';
+  $('#prompt').value = ''; autosize();
+  attachments = []; renderAttachments();
+
+  if (!p.entries.length && p.name === 'New Project') {
+    p.name = typed ? guessName(text) : 'From a picture'; p.emoji = typed ? guessEmoji(text) : '🖼️'; renderTitle();
+  }
+  pushEntry(p, { id: uid(), kind: 'user', text: opts.display || text, thumbs: imgs.map(i => i.thumb) });
+  let content = text;
+  if (p.restored && p.html) {
+    content = `(I went back to an earlier version of the app. Make your changes to THIS version, which is what I'm looking at now:)\n\`\`\`html\n${p.html}\n\`\`\`\n\n${text}`;
+    p.restored = false;
+  }
+  p.history.push(imgs.length ? { role: 'user', content, images: imgs.map(i => ({ mime: i.mime, data: i.data })) } : { role: 'user', content });
+
+  const ctrl = new AbortController();
+  running.set(p.id, ctrl);
+  renderSidebar(); if (p.id === activeId) renderComposer();
+
+  const chosen = opts.prov || list.find(x => x.id === p.pick) || list[0];
+  let result = null;
+  try {
+    let mode = opts.prov ? 'single' : p.mode;
+    if (list.length === 1 && mode !== 'single') mode = 'single';
+    if (mode === 'auto') {
+      const note = { id: uid(), kind: 'note', title: 'Choosing the best AI…', sub: '' };
+      pushEntry(p, note);
+      const r = await routeTask(list, p.history, ctrl.signal);
+      note.title = r.mode === 'council' ? `Team build, led by ${r.pick.label}` : `${r.pick.label} is on it`;
+      note.sub = r.reason;
+      if (p.id === activeId) renderChat();
+      result = r.mode === 'council' ? await runCouncil(p, list, r.pick, ctrl.signal) : await runSingle(p, r.pick, ctrl.signal);
+    }
+    else if (mode === 'single') result = await runSingle(p, chosen, ctrl.signal);
+    else if (mode === 'compare') result = await runCompare(p, list, ctrl.signal);
+    else result = await runCouncil(p, list, chosen, ctrl.signal);
+  } catch (err) {
+    if (err.name !== 'AbortError') pushEntry(p, { id: uid(), kind: 'error', text: String(err.message || err) });
+  } finally {
+    running.delete(p.id);
+    if (result) p.history.push({ role: 'assistant', content: result });
+    else p.history.pop(); // nothing came back: keep the conversation valid
+    save(p, true);
+    renderSidebar();
+    if (p.id === activeId) renderComposer();
+    if (p.id !== activeId && result) toast(`“${p.name}” is ready`);
+  }
+}
+
+// =====================================================================
+// Settings
+// =====================================================================
+const FIELDS = ['k_claude', 'm_claude', 's_claude', 'k_openai', 'm_openai', 's_openai', 'k_gemini', 'm_gemini', 's_gemini', 'n_custom', 'u_custom', 'k_custom', 'm_custom', 's_custom'];
+function openSettings() {
+  FIELDS.forEach(f => $('#' + f).value = S.get(f) || (f.startsWith('s_') ? STRENGTHS[f.slice(2)] : ''));
+  refreshPills();
+  $('#settings').classList.add('open');
+  setTimeout(() => $('#k_claude').focus(), 50);
+}
+function refreshPills() {
+  const on = { claude: $('#k_claude').value, openai: $('#k_openai').value, gemini: $('#k_gemini').value, custom: $('#u_custom').value && $('#m_custom').value };
+  for (const id in on) { const el = $('#st_' + id); el.textContent = on[id] ? 'Connected' : 'Off'; el.classList.toggle('on', !!on[id]); }
+}
+document.querySelectorAll('#settings input').forEach(i => i.addEventListener('input', refreshPills));
+const closeSettings = () => $('#settings').classList.remove('open');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.scrim').classList.remove('open'));
+document.querySelectorAll('.scrim').forEach(s => s.addEventListener('mousedown', e => { if (e.target === s) s.classList.remove('open'); }));
+$('#saveSettings').onclick = () => {
+  FIELDS.forEach(f => S.set(f, $('#' + f).value.trim()));
+  closeSettings(); renderAccounts(); renderComposer();
+  if (!active().entries.length) renderChat();
+  toast(providers().length ? 'Saved' : 'Saved — no AIs connected yet');
+};
+$('#openSettings').onclick = openSettings;
+
+function renderAccounts() {
+  const list = providers(), ids = ['claude', 'openai', 'gemini', 'custom'];
+  $('#dots').innerHTML = ids.map(id => `<span style="${list.some(p => p.id === id) ? 'background:' + COLORS[id] : ''}"></span>`).join('');
+  $('#acctSub').textContent = list.length ? list.map(p => p.label).join(', ') : 'None connected';
+}
+
+// =====================================================================
+// Knowledge sheet + learning from videos
+// =====================================================================
+const LEARN_SYSTEM = `You are the study assistant for a team of AI app-builders. You watch videos and write down what the builder AIs should learn from them, so they build better things in future.
+Reply in exactly this format:
+TITLE: <short title for what was learned, max 8 words>
+<concise, practical bullet-point notes: techniques, design ideas, layouts, colours, fonts, animations, code patterns, step-by-step methods, tips and mistakes to avoid. If the video shows an app, game or website, describe it precisely enough to rebuild it. Max about 350 words. No intro or outro.>`;
+const GEMINI_INLINE_MAX = 18 * 1024 * 1024; // larger videos fall back to snapshots
+let vidSrc = 'link', watchCtrl = null;
+
+function renderKBSub() {
+  const n = KB.all().length;
+  $('#kbSub').textContent = n ? `${n} lesson${n === 1 ? '' : 's'} learned` : 'Teach your AIs';
+}
+
+function openKB(focusVideo) {
+  renderLessons(); renderVidHint();
+  $('#knowledge').classList.add('open');
+  if (focusVideo) setTimeout(() => (vidSrc === 'link' ? $('#vidLink') : $('#vidFile')).focus(), 60);
+}
+$('#openKB').onclick = () => openKB(false);
+$('#videoBtn').onclick = () => openKB(true);
+
+$('#vidSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  vidSrc = b.dataset.src;
+  $('#vidSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('#vidLinkRow').style.display = vidSrc === 'link' ? '' : 'none';
+  $('#vidFileRow').style.display = vidSrc === 'file' ? '' : 'none';
+  renderVidHint();
+};
+
+function renderVidHint() {
+  const list = providers(), g = list.some(p => p.id === 'gemini'), vision = list.find(p => p.id === 'claude' || p.id === 'openai');
+  let h;
+  if (vidSrc === 'link') h = g ? 'Gemini watches and listens to the whole video, then writes down what it learned.'
+    : '⚠️ Watching YouTube links needs Gemini. Add a free Gemini key in AI Accounts, or download the video and choose “Video file”.';
+  else h = g ? 'Gemini watches and listens to videos up to 18 MB. For bigger files, the AI looks at 16 snapshots instead (no sound).'
+    : vision ? `${vision.label} looks at 16 snapshots from the video (it can't hear the sound). Add Gemini to watch with sound.`
+    : '⚠️ Connect Claude, OpenAI or Gemini to watch videos.';
+  $('#vidHint').textContent = h;
+}
+
+async function extractFrames(file, n = 16) {
+  const v = document.createElement('video');
+  v.muted = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
+  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('This video can\'t be opened in the browser. Try an MP4 file.')); });
+  // Some WebM files (e.g. screen recordings) don't store their length; seeking far ahead makes the browser work it out.
+  if (!isFinite(v.duration)) {
+    v.currentTime = 1e101;
+    await new Promise(r => { v.ondurationchange = () => isFinite(v.duration) && r(); setTimeout(r, 4000); });
+    v.currentTime = 0;
+  }
+  const dur = v.duration;
+  if (!isFinite(dur) || !dur) throw new Error('Couldn\'t read the video length.');
+  const scale = Math.min(1, 768 / v.videoWidth);
+  const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+  const ctx = c.getContext('2d'), frames = [];
+  for (let i = 0; i < n; i++) {
+    v.currentTime = Math.min(dur - 0.05, (i + 0.5) * dur / n);
+    await new Promise(r => { v.onseeked = r; setTimeout(r, 3000); });
+    ctx.drawImage(v, 0, 0, c.width, c.height);
+    frames.push({ t: v.currentTime, data: c.toDataURL('image/jpeg', 0.72).split(',')[1] });
+  }
+  URL.revokeObjectURL(v.src);
+  return { frames, dur };
+}
+const fileToB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function watchUI(state, title, body, extra = '') {
+  const o = $('#watchOut'); o.style.display = ''; o.classList.toggle('err', state === 'err');
+  o.innerHTML = `<div class="wo-hd">${state === 'busy' ? '<span class="spinner"></span>' : state === 'err' ? '⚠️' : '✅'} ${esc(title)}</div>${extra}<div class="wo-bd">${esc(body)}</div>`;
+}
+
+$('#watchBtn').onclick = async () => {
+  if (watchCtrl) { watchCtrl.abort(); return; }
+  const list = providers(), gemini = list.find(p => p.id === 'gemini');
+  const vision = list.find(p => p.id === 'claude') || list.find(p => p.id === 'openai') || gemini;
+  const focus = $('#vidFocus').value.trim();
+  const ask = 'Watch this video and write down what the builder AIs should learn from it.' + (focus ? ` Focus especially on: ${focus}.` : '');
+  let watcher, source, run, frameStrip = '';
+
+  if (vidSrc === 'link') {
+    const url = $('#vidLink').value.trim();
+    if (!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(url)) { watchUI('err', 'Check the link', 'Paste a YouTube link, like https://www.youtube.com/watch?v=…'); return; }
+    if (!gemini) { watchUI('err', 'Gemini needed', 'Only Gemini can watch YouTube links directly. Add a free Gemini key in AI Accounts, or download the video and use “Video file”.'); return; }
+    watcher = gemini; source = url;
+    run = (onText, signal) => callGeminiRaw(gemini, [{ role: 'user', parts: [{ fileData: { fileUri: url } }, { text: ask }] }], onText, signal, LEARN_SYSTEM);
+  } else {
+    const file = $('#vidFile').files[0];
+    if (!file) { watchUI('err', 'Choose a video', 'Pick a video file from your computer first.'); return; }
+    if (!vision) { watchUI('err', 'No AI can watch yet', 'Connect Claude, OpenAI or Gemini in AI Accounts.'); return; }
+    source = file.name;
+    if (gemini && file.size <= GEMINI_INLINE_MAX) {
+      watcher = gemini;
+      run = async (onText, signal) => {
+        const data = await fileToB64(file);
+        return callGeminiRaw(gemini, [{ role: 'user', parts: [{ inlineData: { mimeType: file.type || 'video/mp4', data } }, { text: ask }] }], onText, signal, LEARN_SYSTEM);
+      };
+    } else {
+      watcher = vision;
+      watchUI('busy', 'Taking snapshots of the video…', '');
+      let shots;
+      try { shots = await extractFrames(file); } catch (err) { watchUI('err', 'Couldn\'t open the video', err.message); return; }
+      frameStrip = `<div class="frames">${shots.frames.map(f => `<img src="data:image/jpeg;base64,${f.data}" title="${fmtTime(f.t)}">`).join('')}</div>`;
+      const label = `These are ${shots.frames.length} snapshots taken evenly through a ${fmtTime(shots.dur)} video called "${file.name}" (there is no sound). ${ask}`;
+      run = (onText, signal) => {
+        if (watcher.id === 'gemini') return callGeminiRaw(watcher, [{ role: 'user', parts: [...shots.frames.flatMap(f => [{ text: `[${fmtTime(f.t)}]` }, { inlineData: { mimeType: 'image/jpeg', data: f.data } }]), { text: label }] }], onText, signal, LEARN_SYSTEM);
+        const content = watcher.id === 'claude'
+          ? [...shots.frames.flatMap(f => [{ type: 'text', text: `[${fmtTime(f.t)}]` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: f.data } }]), { type: 'text', text: label }]
+          : [...shots.frames.flatMap(f => [{ type: 'text', text: `[${fmtTime(f.t)}]` }, { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + f.data } }]), { type: 'text', text: label }];
+        return callAI(watcher, [{ role: 'user', content }], onText, signal, LEARN_SYSTEM, watcher.id === 'claude' ? { effort: 'medium', maxTokens: 16000 } : {});
+      };
+    }
+  }
+
+  watchCtrl = new AbortController();
+  $('#watchBtn').textContent = 'Stop';
+  watchUI('busy', `${watcher.label} is watching…`, '', frameStrip);
+  try {
+    const out = await run(t => watchUI('busy', `${watcher.label} is taking notes…`, t, frameStrip), watchCtrl.signal);
+    const m = out.match(/^\s*TITLE:\s*(.+)$/m);
+    const title = (m ? m[1] : source).trim().slice(0, 80);
+    const text = out.replace(/^\s*TITLE:.*$/m, '').trim();
+    if (!text) throw new Error('The AI didn\'t write any notes. Try again or try another video.');
+    const k = KB.add({ kind: 'video', title, text, source, via: watcher.label });
+    openLessons.add(k.id); renderLessons();
+    watchUI('ok', `Learned: ${title}`, text, frameStrip);
+    $('#watchOut').insertAdjacentHTML('beforeend', `<div class="wo-ft"><button class="btn blue" id="buildFromVideo">Build something with this</button></div>`);
+    $('#buildFromVideo').onclick = () => {
+      $('#knowledge').classList.remove('open');
+      $('#prompt').value = `Using what you learned from the video “${title}”, build `;
+      autosize(); $('#prompt').focus();
+    };
+    $('#vidLink').value = ''; $('#vidFile').value = ''; $('#vidFocus').value = '';
+  } catch (err) {
+    watchUI('err', err.name === 'AbortError' ? 'Stopped' : 'Couldn\'t watch that video', err.name === 'AbortError' ? 'Nothing was saved.' : String(err.message || err), frameStrip);
+  } finally {
+    watchCtrl = null; $('#watchBtn').textContent = 'Watch & learn';
+  }
+};
+
+const openLessons = new Set();
+function renderLessons() {
+  const list = KB.all();
+  $('#kbCount').textContent = list.length ? `${list.filter(k => k.on).length} of ${list.length} on` : '';
+  $('#lessons').innerHTML = list.length ? list.map(k => {
+    const open = openLessons.has(k.id);
+    const ic = k.kind === 'video' ? '🎬' : k.kind === 'feedback' ? '💬' : '📝';
+    return `<div class="lesson" data-id="${k.id}">
+      <div class="lesson-hd">
+        <div class="lesson-ic">${ic}</div>
+        <div style="flex:1;min-width:0;cursor:pointer" data-k="open"><div class="lt">${esc(k.title || 'Untitled')}</div><div class="ls">${esc(k.source || 'Your note')}${k.via ? ' · watched by ' + esc(k.via) : ''}</div></div>
+        <label class="switch" title="${k.on ? 'On: AIs use this' : 'Off: AIs ignore this'}"><input type="checkbox" data-k="toggle" ${k.on ? 'checked' : ''}><span></span></label>
+        <button class="icon-btn" data-k="open" title="${open ? 'Close' : 'View & edit'}"><svg class="chev ${open ? 'open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      ${open ? `<div class="lesson-edit"><input data-k="title" value="${esc(k.title || '')}" placeholder="Title"><textarea data-k="text" placeholder="What should your AIs know or always do?">${esc(k.text || '')}</textarea>
+        <div style="display:flex;justify-content:flex-end"><button class="btn ghost" data-k="del" style="color:var(--red)">Delete</button></div></div>` : ''}
+    </div>`;
+  }).join('') : '<div class="empty-kb">Nothing learned yet.<br>Have your AIs watch a video, add a note, or rate a build with 👍 / 👎.</div>';
+
+  const r = RATINGS.all(), names = Object.fromEntries(providers().map(p => [p.id, p.label]));
+  const parts = Object.entries(r).map(([id, v]) => `${names[id] || id} 👍${v.up} 👎${v.down}`);
+  $('#ratingsFoot').textContent = parts.length ? `Your ratings so far (Auto uses these to pick AIs): ${parts.join(' · ')}` : '';
+}
+
+const kbUpdate = (id, fn) => { const list = KB.all(), k = list.find(x => x.id === id); if (k) { fn(k, list); KB.save(list); } };
+let kbTimer;
+$('#lessons').addEventListener('click', e => {
+  const el = e.target.closest('[data-k]'), row = e.target.closest('.lesson'); if (!el || !row) return;
+  const id = row.dataset.id;
+  if (el.dataset.k === 'open') { openLessons.has(id) ? openLessons.delete(id) : openLessons.add(id); renderLessons(); }
+  if (el.dataset.k === 'del') {
+    const k = KB.all().find(x => x.id === id);
+    if (!confirm(`Delete “${k.title}”? Your AIs will forget it.`)) return;
+    KB.save(KB.all().filter(x => x.id !== id)); renderLessons(); toast('Forgotten');
+  }
+});
+$('#lessons').addEventListener('change', e => {
+  if (e.target.dataset.k !== 'toggle') return;
+  const id = e.target.closest('.lesson').dataset.id;
+  kbUpdate(id, k => k.on = e.target.checked);
+  $('#kbCount').textContent = `${KB.all().filter(k => k.on).length} of ${KB.all().length} on`;
+});
+$('#lessons').addEventListener('input', e => {
+  const f = e.target.dataset.k; if (f !== 'title' && f !== 'text') return;
+  const id = e.target.closest('.lesson').dataset.id, val = e.target.value;
+  clearTimeout(kbTimer);
+  kbTimer = setTimeout(() => {
+    kbUpdate(id, k => k[f] = val);
+    if (f === 'title') e.target.closest('.lesson').querySelector('.lt').textContent = val || 'Untitled';
+  }, 300);
+});
+$('#addNote').onclick = () => {
+  const k = KB.add({ kind: 'note', title: 'New note', text: '', source: 'Your note' });
+  openLessons.add(k.id); renderLessons();
+  setTimeout(() => { const t = document.querySelector(`.lesson[data-id="${k.id}"] textarea`); t?.focus(); }, 30);
+};
+
+// =====================================================================
+// App: install, updates, backups
+// =====================================================================
+const APP_VERSION = '1.0 · Nov 28 2026';
+$('#appVersion').textContent = 'Studio ' + APP_VERSION;
+
+// A toast with a button that stays until you act on it.
+function stickyToast(msg, label, onClick) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast sticky';
+  t.innerHTML = `<span>${esc(msg)}</span><button class="btn">${esc(label)}</button>`;
+  t.querySelector('button').onclick = () => { t.remove(); onClick(); };
+  document.body.appendChild(t);
+}
+
+// ---------- Updates: new versions are picked up automatically ----------
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const offer = w => stickyToast('A new version of Studio is ready', 'Update', () => w.postMessage('skipWaiting'));
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+    });
+    // Check for updates every 30 minutes and whenever you come back to the app.
+    setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading || !navigator.serviceWorker.controller) return;
+    // Don't interrupt a build in progress; reload once it's finished.
+    reloading = true;
+    const go = () => running.size ? setTimeout(go, 1000) : location.reload();
+    go();
+  });
+}
+
+// ---------- Install ----------
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+function renderInstall() {
+  const show = !isStandalone() && (installEvt || isIOS);
+  $('#installBtn').style.display = show ? '' : 'none';
+  $('#installSub').textContent = isIOS ? 'Add it to your Home Screen' : 'Use it like a normal app';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; renderInstall(); toast('Studio is installed 🎉'); });
+$('#installBtn').onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; renderInstall(); return; }
+  $('#installSteps').innerHTML = isIOS
+    ? `<p>On iPhone or iPad, in <b>Safari</b>:</p><ol style="line-height:1.9;padding-left:20px;margin:0 0 6px"><li>Tap the <b>Share</b> button <span style="font-size:17px">⎋</span> at the bottom (or top) of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Studio now opens from your Home Screen like any app.</li></ol><p class="group-foot" style="margin:10px 0 0">Using Chrome on iPhone? Tap the share button in the address bar, then “Add to Home Screen”.</p>`
+    : `<p>In <b>Chrome</b> or <b>Edge</b>, click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install Studio</b>. On Android, tap the menu ⋮ then <b>Add to Home screen</b>.</p>`;
+  $('#installHelp').classList.add('open');
+};
+renderInstall();
+
+// ---------- Backups: move projects between your devices ----------
+$('#exportBtn').onclick = () => {
+  const data = { app: 'studio', format: 1, exported: new Date().toISOString(), projects, knowledge: KB.all(), ratings: RATINGS.all() };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = `studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click(); toast(`Backed up ${projects.length} project${projects.length === 1 ? '' : 's'}`);
+};
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async () => {
+  const f = $('#importFile').files[0]; $('#importFile').value = '';
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); if (data.app !== 'studio' || !Array.isArray(data.projects)) throw 0; }
+  catch { toast('That isn\'t a Studio backup file'); return; }
+  // Merge: add new projects; for ones you already have, keep whichever was changed most recently.
+  let added = 0, updated = 0;
+  for (const p of data.projects) {
+    if (!p || !p.id || !Array.isArray(p.entries)) continue;
+    const mine = projects.find(x => x.id === p.id);
+    if (!mine) { projects.push(p); added++; await DB.put(p); }
+    else if ((p.updated || 0) > (mine.updated || 0) && !running.has(p.id)) { Object.assign(mine, p); updated++; await DB.put(p); }
+  }
+  const kb = KB.all(), have = new Set(kb.map(k => k.id));
+  const newK = (data.knowledge || []).filter(k => k && k.id && !have.has(k.id));
+  if (newK.length) KB.save([...kb, ...newK]);
+  const r = RATINGS.all();
+  for (const [id, v] of Object.entries(data.ratings || {})) r[id] = { up: Math.max(r[id]?.up || 0, v.up || 0), down: Math.max(r[id]?.down || 0, v.down || 0) };
+  S.set('ratings', JSON.stringify(r));
+  // Drop the empty starter project if the backup brought real ones.
+  if (added) { const blank = projects.find(p => !p.entries.length && p.id === activeId); if (blank && projects.length > 1) { projects = projects.filter(p => p !== blank); DB.del(blank.id); activeId = [...projects].sort((a, b) => b.updated - a.updated)[0].id; } }
+  closeSettings(); renderAll(); renderKBSub();
+  toast(`Imported: ${added} new, ${updated} updated${newK.length ? `, ${newK.length} lesson${newK.length === 1 ? '' : 's'}` : ''}`);
+};
+
+// =====================================================================
+// Keyboard + boot
+// =====================================================================
+$('#projTitle').ondblclick = () => startRename(activeId);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.querySelectorAll('.scrim.open').forEach(s => s.classList.remove('open')); closeMenu(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n' && !e.shiftKey) { e.preventDefault(); createProject(); }
+});
+
+function renderAll() { renderSidebar(); renderTitle(); renderChat(); renderPreview(); renderComposer(); }
+
+// Small screens: start on the chat, with projects and preview tucked away (set before first paint).
+if (S.get('pvHidden') || innerWidth <= 1000) { $('#app').classList.add('pv-hidden'); $('#togglePreview span').textContent = 'Show Preview'; }
+if (innerWidth <= 700) $('#app').classList.add('sb-hidden');
+requestAnimationFrame(() => requestAnimationFrame(() => $('#app').classList.remove('no-anim')));
+
+(async function boot() {
+  await DB.open();
+  projects = await DB.all();
+  // Projects that were mid-build when the page closed can't resume.
+  for (const p of projects) for (const e of p.entries.flatMap(e => e.kind === 'group' ? e.children : [e]))
+    if (e.status === 'thinking' || e.status === 'writing') { e.status = e.text ? 'done' : 'error'; e.error = 'Interrupted'; e.html = extractHTML(e.text || ''); }
+  // Projects from before version history get their current build as version 1.
+  for (const p of projects) if (p.html && !p.versions) { p.versions = [{ html: p.html, by: p.builtBy, at: p.updated }]; p.vi = 0; }
+  if (!projects.length) { const p = newProjectObj(); projects.push(p); save(p, true); }
+  activeId = projects.some(p => p.id === S.get('active')) ? S.get('active') : [...projects].sort((a, b) => b.updated - a.updated)[0].id;
+  renderAccounts(); renderKBSub(); renderAll();
+  // "New project" shortcut from the installed app's icon menu.
+  if (new URLSearchParams(location.search).has('new')) { history.replaceState(null, '', location.pathname); createProject(); }
+  setInterval(renderSidebar, 60000);
+})();
+</script>
+</body>
+</html>
