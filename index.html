@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Studio — Build with AI</title>
+<title>Overdrive — Build with AI</title>
 <meta name="description" content="Build apps, games and websites by chatting with Claude, OpenAI, Gemini and more.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-title" content="Overdrive">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root {
@@ -80,7 +80,7 @@
   @media (max-width: 700px) { .app.no-anim .sidebar { visibility: hidden; } }
   .sb-top { padding: 18px 14px 10px; display: flex; align-items: center; gap: 8px; }
   .brand { font-weight: 650; font-size: 15px; letter-spacing: -0.02em; flex: 1; display: flex; align-items: center; gap: 8px; }
-  .brand-mark { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #5e5ce6, #0a84ff 45%, #30d158); display: grid; place-items: center; color: #fff; font-size: 12px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #ff9f0a, #ff375f 50%, #bf5af2); display: grid; place-items: center; color: #fff; font-size: 12px; }
   .icon-btn { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--text2); transition: background .15s, color .15s; }
   .icon-btn:hover { background: var(--fill); color: var(--text); }
   .icon-btn svg { width: 17px; height: 17px; }
@@ -161,7 +161,7 @@
   /* ---------- Welcome ---------- */
   .welcome { margin: 6vh auto 0; text-align: center; max-width: 640px; padding: 0 22px; animation: rise .4s ease; }
   .welcome h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 8px; }
-  .welcome h1 span { background: linear-gradient(90deg, #5e5ce6, #0a84ff 50%, #30b0c7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .welcome h1 span { background: linear-gradient(90deg, #ff9f0a, #ff375f 50%, #bf5af2); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .welcome p { color: var(--text2); font-size: 16px; margin: 0 0 28px; }
   .starters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; text-align: left; }
   .starter { background: var(--window); border-radius: var(--r); box-shadow: 0 0 0 .5px var(--sep), var(--shadow); padding: 14px; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
@@ -320,7 +320,7 @@
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sb-top">
-      <div class="brand"><div class="brand-mark">✦</div>Studio</div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="13" height="13" fill="#fff"><path d="M13.5 2 4.5 13.5h6.2L9.5 22l9-11.6h-6.2z"/></svg></div>Overdrive</div>
       <button class="icon-btn" id="newProject" title="New project (Ctrl+N)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -334,7 +334,7 @@
     <div class="sb-bottom">
       <button class="accounts-btn" id="installBtn" style="display:none">
         <div class="kb-ic" style="background:linear-gradient(135deg,#5e5ce6,#0a84ff)">⬇︎</div>
-        <div><div class="t1">Install Studio</div><div class="t2" id="installSub">Use it like a normal app</div></div>
+        <div><div class="t1">Install Overdrive</div><div class="t2" id="installSub">Use it like a normal app</div></div>
       </button>
       <button class="accounts-btn" id="openKB">
         <div class="kb-ic">🧠</div>
@@ -420,7 +420,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
             </button>
           </div>
-          <div class="pv-empty" id="pvEmpty"><div><div class="big">✦</div><b>Nothing here yet</b>What you build will appear here, ready to try.</div></div>
+          <div class="pv-empty" id="pvEmpty"><div><div class="big">⚡</div><b>Nothing here yet</b>What you build will appear here, ready to try.</div></div>
           <div class="pv-stage" id="pvStage" style="display:none">
             <iframe id="frame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"></iframe>
           </div>
@@ -493,8 +493,8 @@
 
 <!-- Install help (iPhone/iPad and browsers without an install prompt) -->
 <div class="scrim" id="installHelp">
-  <div class="sheet" role="dialog" aria-label="Install Studio" style="width:min(420px,94vw)">
-    <div class="sheet-hd"><h2>Install Studio</h2>
+  <div class="sheet" role="dialog" aria-label="Install Overdrive" style="width:min(420px,94vw)">
+    <div class="sheet-hd"><h2>Install Overdrive</h2>
       <button class="icon-btn" data-close title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="sheet-bd" id="installSteps"></div>
@@ -902,7 +902,7 @@ const chatInner = $('#chatInner'), chatEl = $('#chat');
 const nearBottom = () => chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 120;
 const scrollDown = (force) => { if (force || nearBottom()) chatEl.scrollTop = chatEl.scrollHeight; };
 
-function renderTitle() { const p = active(); $('#projTitle').textContent = p ? p.name : ''; document.title = (p ? p.name + ' — ' : '') + 'Studio'; }
+function renderTitle() { const p = active(); $('#projTitle').textContent = p ? p.name : ''; document.title = (p ? p.name + ' — ' : '') + 'Overdrive'; }
 
 function splitText(text) {
   // Returns {before, code, lang, closed} where code is the first fenced block.
@@ -1637,7 +1637,7 @@ $('#addNote').onclick = () => {
 // App: install, updates, backups
 // =====================================================================
 const APP_VERSION = '1.0 · Nov 28 2026';
-$('#appVersion').textContent = 'Studio ' + APP_VERSION;
+$('#appVersion').textContent = 'Overdrive ' + APP_VERSION;
 
 // A toast with a button that stays until you act on it.
 function stickyToast(msg, label, onClick) {
@@ -1651,7 +1651,7 @@ function stickyToast(msg, label, onClick) {
 // ---------- Updates: new versions are picked up automatically ----------
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const offer = w => stickyToast('A new version of Studio is ready', 'Update', () => w.postMessage('skipWaiting'));
+    const offer = w => stickyToast('A new version of Overdrive is ready', 'Update', () => w.postMessage('skipWaiting'));
     if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
@@ -1681,22 +1681,22 @@ function renderInstall() {
   $('#installSub').textContent = isIOS ? 'Add it to your Home Screen' : 'Use it like a normal app';
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
-addEventListener('appinstalled', () => { installEvt = null; renderInstall(); toast('Studio is installed 🎉'); });
+addEventListener('appinstalled', () => { installEvt = null; renderInstall(); toast('Overdrive is installed 🎉'); });
 $('#installBtn').onclick = async () => {
   if (installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; renderInstall(); return; }
   $('#installSteps').innerHTML = isIOS
-    ? `<p>On iPhone or iPad, in <b>Safari</b>:</p><ol style="line-height:1.9;padding-left:20px;margin:0 0 6px"><li>Tap the <b>Share</b> button <span style="font-size:17px">⎋</span> at the bottom (or top) of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Studio now opens from your Home Screen like any app.</li></ol><p class="group-foot" style="margin:10px 0 0">Using Chrome on iPhone? Tap the share button in the address bar, then “Add to Home Screen”.</p>`
-    : `<p>In <b>Chrome</b> or <b>Edge</b>, click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install Studio</b>. On Android, tap the menu ⋮ then <b>Add to Home screen</b>.</p>`;
+    ? `<p>On iPhone or iPad, in <b>Safari</b>:</p><ol style="line-height:1.9;padding-left:20px;margin:0 0 6px"><li>Tap the <b>Share</b> button <span style="font-size:17px">⎋</span> at the bottom (or top) of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Overdrive now opens from your Home Screen like any app.</li></ol><p class="group-foot" style="margin:10px 0 0">Using Chrome on iPhone? Tap the share button in the address bar, then “Add to Home Screen”.</p>`
+    : `<p>In <b>Chrome</b> or <b>Edge</b>, click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install Overdrive</b>. On Android, tap the menu ⋮ then <b>Add to Home screen</b>.</p>`;
   $('#installHelp').classList.add('open');
 };
 renderInstall();
 
 // ---------- Backups: move projects between your devices ----------
 $('#exportBtn').onclick = () => {
-  const data = { app: 'studio', format: 1, exported: new Date().toISOString(), projects, knowledge: KB.all(), ratings: RATINGS.all() };
+  const data = { app: 'overdrive', format: 1, exported: new Date().toISOString(), projects, knowledge: KB.all(), ratings: RATINGS.all() };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  a.download = `studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `overdrive-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click(); toast(`Backed up ${projects.length} project${projects.length === 1 ? '' : 's'}`);
 };
 $('#importBtn').onclick = () => $('#importFile').click();
@@ -1704,8 +1704,8 @@ $('#importFile').onchange = async () => {
   const f = $('#importFile').files[0]; $('#importFile').value = '';
   if (!f) return;
   let data;
-  try { data = JSON.parse(await f.text()); if (data.app !== 'studio' || !Array.isArray(data.projects)) throw 0; }
-  catch { toast('That isn\'t a Studio backup file'); return; }
+  try { data = JSON.parse(await f.text()); if (!['studio', 'overdrive'].includes(data.app) || !Array.isArray(data.projects)) throw 0; }
+  catch { toast('That isn\'t a Overdrive backup file'); return; }
   // Merge: add new projects; for ones you already have, keep whichever was changed most recently.
   let added = 0, updated = 0;
   for (const p of data.projects) {

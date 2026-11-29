@@ -1,4 +1,4 @@
-# Studio — Build with AI
+# Overdrive — Build with AI
 
 Build apps, games and websites by chatting with Claude, OpenAI, Gemini and other AIs, and try them instantly.
 
@@ -17,9 +17,9 @@ Build apps, games and websites by chatting with Claude, OpenAI, Gemini and other
 Your API keys, projects and lessons stay on your own device (browser storage). Keys are only sent to each AI company's own API. Nothing is stored on this website.
 
 ## Install
-- **Computer (Chrome / Edge):** click *Install Studio* in the sidebar, or the install icon in the address bar.
+- **Computer (Chrome / Edge):** click *Install Overdrive* in the sidebar, or the install icon in the address bar.
 - **iPhone / iPad (Safari):** Share → *Add to Home Screen*.
 - **Android (Chrome):** menu ⋮ → *Add to Home screen* / *Install app*.
 
 ## Releasing an update
-Change the files, bump `VERSION` in `sw.js`, and push. Open copies of the app will show "A new version of Studio is ready".
+Change the files, bump `VERSION` in `sw.js`, and push. Open copies of the app will show "A new version of Overdrive is ready".

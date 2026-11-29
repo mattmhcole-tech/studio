@@ -1,6 +1,6 @@
-// Studio service worker: makes the app installable, work offline, and pick up new versions.
+// Overdrive service worker: makes the app installable, work offline, and pick up new versions.
 // Bump VERSION whenever any app file changes; open apps then show "A new version is ready".
-const VERSION = 'studio-2026-11-28-2';
+const VERSION = 'overdrive-2026-11-28-3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

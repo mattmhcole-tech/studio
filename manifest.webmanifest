@@ -1,6 +1,6 @@
 {
-  "name": "Studio — Build with AI",
-  "short_name": "Studio",
+  "name": "Overdrive — Build with AI",
+  "short_name": "Overdrive",
   "description": "Build apps, games and websites by chatting with Claude, OpenAI, Gemini and more.",
   "id": "./",
   "start_url": "./",
